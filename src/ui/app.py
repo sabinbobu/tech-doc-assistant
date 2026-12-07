@@ -22,6 +22,7 @@ import streamlit as st
 
 from src.chunking.chunker import chunk_document
 from src.chunking.cleaner import clean_document
+from src.config import ConfigError, validate_runtime_config
 from src.embedding.vector_store import (
     embed_chunks,
     get_chroma_client,
@@ -182,6 +183,23 @@ def main() -> None:
     st.caption("Upload technical PDFs and ask questions in plain English.")
 
     init_session_state()
+
+    # Check credentials before doing any work. Without this the first symptom
+    # of a missing key is a raw 401 from inside the embedding call, rendered
+    # through st.error at the bottom of ask() — a stack trace where a setup
+    # instruction belongs.
+    #
+    # The `return` after st.stop() is not redundant. st.stop() halts the script
+    # by raising, but only under a real Streamlit runtime; imported directly
+    # (as a test does) it is a no-op and execution falls through to the
+    # reranker load and then to the exact ValueError this block exists to
+    # prevent. Returning makes the guard hold in both worlds.
+    try:
+        validate_runtime_config()
+    except ConfigError as exc:
+        st.error(str(exc))
+        st.stop()
+        return
 
     # Before the first question, not during it — see warm_reranker's docstring.
     warm_reranker()

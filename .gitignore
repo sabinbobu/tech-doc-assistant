@@ -16,7 +16,15 @@ venv/
 .idea/
 
 # Data & models (too large for git)
-data/raw/*.pdf
+# Ignore the CONTENTS of data/raw|processed but keep the directories themselves
+# tracked via .gitkeep. Git cannot track an empty directory, so the previous
+# `data/raw/*.pdf` pattern left a fresh clone with no data/ at all — and the
+# README's first instruction (`cp your-document.pdf data/raw/`) failed on a
+# path that didn't exist.
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
 vectorstore/
 graphify-out/
 *.db

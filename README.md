@@ -219,7 +219,12 @@ streamlit run src/ui/app.py          # http://localhost:8501
 ```
 
 `data/raw/` ships empty — the PDFs used for the benchmarks are gitignored, so bring your own.
-`OPENAI_API_KEY` is required regardless of `LLM_PROVIDER`: embeddings always go through OpenAI.
+
+`OPENAI_API_KEY` is required regardless of `LLM_PROVIDER`, because embeddings always go through
+OpenAI; `LLM_PROVIDER` only chooses who writes the answer. All three entry points check this at
+startup and fail with a setup message rather than a stack trace. `reingest.py` also refuses to
+delete an existing collection when it has nothing to rebuild it from, so a `--wipe` against an
+empty `data/raw/` leaves your index intact.
 
 ### Docker
 

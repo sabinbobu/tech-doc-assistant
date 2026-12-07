@@ -24,6 +24,7 @@ CONNECT TO CLAUDE DESKTOP:
 
 import json
 import logging
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -31,7 +32,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.config import settings
+from src.config import ConfigError, settings, validate_runtime_config
 from src.embedding.vector_store import (
     get_chroma_client,
     get_or_create_collection,
@@ -350,4 +351,15 @@ async def docs_status() -> str:
 
 # ── Entry point ──
 if __name__ == "__main__":
+    # Fail before mcp.run() rather than returning an opaque {"error": ...} from
+    # every tool call. Note the stderr: stdout IS the MCP transport here, so
+    # printing a setup message there would corrupt the protocol stream. Claude
+    # Desktop surfaces a server's stderr in its logs, which is where someone
+    # debugging a dead server actually looks.
+    try:
+        validate_runtime_config()
+    except ConfigError as exc:
+        print(f"\n{exc}\n", file=sys.stderr)
+        raise SystemExit(1) from exc
+
     mcp.run()  # stdio transport by default — correct for Claude Desktop
