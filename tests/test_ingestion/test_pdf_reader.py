@@ -5,8 +5,8 @@ Tests for the PDF ingestion module: data models and page-text cleaning.
 import pytest
 from pydantic import ValidationError
 
-from src.ingestion.models import DocumentContent, OutlineEntry, PageContent
-from src.ingestion.pdf_reader import _clean_page_text
+from techdoc.ingestion.models import DocumentContent, OutlineEntry, PageContent
+from techdoc.ingestion.pdf_reader import _clean_page_text
 
 # ── Tests for data models ──
 
@@ -145,7 +145,7 @@ class TestExtractTextFromPdf:
 
     def test_file_not_found(self):
         """Should raise FileNotFoundError for missing files."""
-        from src.ingestion.pdf_reader import extract_text_from_pdf
+        from techdoc.ingestion.pdf_reader import extract_text_from_pdf
 
         with pytest.raises(FileNotFoundError):
             extract_text_from_pdf("/nonexistent/path/fake.pdf")
@@ -156,7 +156,7 @@ class TestExtractTextFromPdf:
         tmp_path is a pytest fixture that gives us a temporary directory —
         cleaned up automatically after the test. Like a RAM disk for testing.
         """
-        from src.ingestion.pdf_reader import extract_text_from_pdf
+        from techdoc.ingestion.pdf_reader import extract_text_from_pdf
 
         # Create a fake .txt file
         fake_file = tmp_path / "not_a_pdf.txt"
@@ -177,7 +177,7 @@ class TestExtractTextFromPdf:
         """
         import pymupdf as fitz
 
-        from src.ingestion.pdf_reader import extract_text_from_pdf
+        from techdoc.ingestion.pdf_reader import extract_text_from_pdf
 
         # Build a minimal real PDF so fitz.open() has something valid to read —
         # no fixture file needed, this is self-contained like the rest of the suite.
@@ -203,7 +203,7 @@ class TestExtractTextFromPdf:
         """
         import pymupdf as fitz
 
-        from src.ingestion.pdf_reader import extract_text_from_pdf
+        from techdoc.ingestion.pdf_reader import extract_text_from_pdf
 
         pdf_path = tmp_path / "MISRA-Compliance-2020.pdf"
         doc = fitz.open()
@@ -224,7 +224,7 @@ class TestExtractTextFromPdf:
         exercises the same fitz API against a throwaway one."""
         import pymupdf as fitz
 
-        from src.ingestion.pdf_reader import extract_text_from_pdf
+        from techdoc.ingestion.pdf_reader import extract_text_from_pdf
 
         pdf_path = tmp_path / "with_outline.pdf"
         doc = fitz.open()
@@ -249,7 +249,7 @@ class TestExtractTextFromPdf:
         extract_text_from_pdf must keep working unchanged."""
         import pymupdf as fitz
 
-        from src.ingestion.pdf_reader import extract_text_from_pdf
+        from techdoc.ingestion.pdf_reader import extract_text_from_pdf
 
         pdf_path = tmp_path / "no_outline.pdf"
         doc = fitz.open()

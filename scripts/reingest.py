@@ -24,17 +24,17 @@ Requires OPENAI_API_KEY in your .env (embedding calls hit OpenAI).
 import argparse
 import logging
 
-from src.chunking.chunker import chunk_document, get_chunk_stats
-from src.chunking.cleaner import clean_document
-from src.config import ConfigError, settings, validate_runtime_config
-from src.embedding.vector_store import (
+from techdoc.chunking.chunker import chunk_document, get_chunk_stats
+from techdoc.chunking.cleaner import clean_document
+from techdoc.config import ConfigError, settings, validate_runtime_config
+from techdoc.embedding.vector_store import (
     COLLECTION_NAME,
     embed_chunks,
     get_chroma_client,
     list_indexed_documents,
     save_document_outline,
 )
-from src.ingestion.pdf_reader import extract_all_pdfs
+from techdoc.ingestion.pdf_reader import extract_all_pdfs
 
 logging.basicConfig(level=logging.INFO, format="%(name)s - %(message)s")
 logger = logging.getLogger(__name__)

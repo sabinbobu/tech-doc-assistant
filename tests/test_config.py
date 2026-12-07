@@ -21,8 +21,8 @@ from unittest.mock import patch
 
 import pytest
 
-from src import config as config_module
-from src.config import ConfigError, Settings, validate_runtime_config
+from techdoc import config as config_module
+from techdoc.config import ConfigError, Settings, validate_runtime_config
 
 
 def _validate_with(**overrides) -> None:

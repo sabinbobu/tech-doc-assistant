@@ -56,5 +56,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
     CMD curl -f http://localhost:8501/_stcore/health || exit 1
 
 # Default command: run the Streamlit UI
-# Override with: docker run ... python src/mcp_server/server.py
-CMD ["streamlit", "run", "src/ui/app.py", "--server.address=0.0.0.0"]
+# Override with: docker run ... python src/techdoc/mcp_server/server.py
+CMD ["streamlit", "run", "src/techdoc/ui/app.py", "--server.address=0.0.0.0"]

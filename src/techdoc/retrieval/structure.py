@@ -11,8 +11,8 @@ returns at most top_k of them. There's no chunk boundary that reconstructs
 those are properties of the DOCUMENT, not of any single passage in it.
 
 The fix isn't better retrieval — it's a different data source. PDFs that
-have an embedded outline (src/ingestion/pdf_reader.py's _extract_outline,
-persisted by src/embedding/vector_store.py's save/load_document_outline)
+have an embedded outline (src/techdoc/ingestion/pdf_reader.py's _extract_outline,
+persisted by src/techdoc/embedding/vector_store.py's save/load_document_outline)
 already have this structure recorded by the document's own author. This
 module reads it back and renders it directly into a prompt, bypassing
 chunk retrieval entirely for structural questions.
@@ -27,8 +27,8 @@ and still couldn't answer the question.
 
 import logging
 
-from src.embedding.vector_store import list_indexed_documents, load_document_outline
-from src.ingestion.models import OutlineEntry
+from techdoc.embedding.vector_store import list_indexed_documents, load_document_outline
+from techdoc.ingestion.models import OutlineEntry
 
 logger = logging.getLogger(__name__)
 

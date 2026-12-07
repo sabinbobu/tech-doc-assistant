@@ -27,8 +27,8 @@ from dataclasses import dataclass
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from src.chunking.models import Chunk
-from src.ingestion.models import DocumentContent
+from techdoc.chunking.models import Chunk
+from techdoc.ingestion.models import DocumentContent
 
 logger = logging.getLogger(__name__)
 

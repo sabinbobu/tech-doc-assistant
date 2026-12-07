@@ -9,15 +9,15 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.chunking.models import Chunk
-from src.embedding.vector_store import (
+from techdoc.chunking.models import Chunk
+from techdoc.embedding.vector_store import (
     embed_chunks,
     list_indexed_documents,
     load_document_outline,
     query_collection,
     save_document_outline,
 )
-from src.ingestion.models import DocumentContent, OutlineEntry
+from techdoc.ingestion.models import DocumentContent, OutlineEntry
 
 # ── Fixtures ──
 
@@ -54,8 +54,8 @@ def sample_chunks() -> list[Chunk]:
 
 
 class TestEmbedChunks:
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_upserts_correct_number_of_chunks(self, mock_client, mock_collection_fn, sample_chunks):
         """embed_chunks should upsert all provided chunks."""
         mock_collection = MagicMock()
@@ -71,8 +71,8 @@ class TestEmbedChunks:
         ids = call_args.kwargs["ids"]
         assert len(ids) == 2
 
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_empty_chunks_skips_upsert(self, mock_client, mock_collection_fn):
         """embed_chunks should not call upsert when given empty list."""
         mock_collection = MagicMock()
@@ -82,8 +82,8 @@ class TestEmbedChunks:
 
         mock_collection.upsert.assert_not_called()
 
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_metadata_contains_citation(self, mock_client, mock_collection_fn, sample_chunks):
         """Each chunk's metadata should include a citation field."""
         mock_collection = MagicMock()
@@ -104,8 +104,8 @@ class TestEmbedChunks:
 
 
 class TestVectorSearch:
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_no_source_filenames_omits_where_clause(self, mock_client, mock_collection_fn):
         """Without source_filenames, the query should search the whole collection."""
         mock_collection = MagicMock()
@@ -125,8 +125,8 @@ class TestVectorSearch:
         # assertion tests the intent (no filter applied), not the call syntax.
         assert mock_collection.query.call_args.kwargs["where"] is None
 
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_single_source_filename_scopes_query(self, mock_client, mock_collection_fn):
         """A single source_filename should be passed as a plain equality filter."""
         mock_collection = MagicMock()
@@ -143,8 +143,8 @@ class TestVectorSearch:
 
         assert mock_collection.query.call_args.kwargs["where"] == {"source_filename": "bts7200.pdf"}
 
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_multiple_source_filenames_use_in_filter(self, mock_client, mock_collection_fn):
         """Multiple source_filenames should be combined with a $in filter."""
         mock_collection = MagicMock()
@@ -168,8 +168,8 @@ class TestVectorSearch:
 
 
 class TestKeywordSearch:
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_ranks_exact_term_match_first(self, mock_client, mock_collection_fn):
         """A chunk containing the query's exact keyword should outrank one that doesn't."""
         # Three documents, not two — with only two docs, a term that appears
@@ -203,8 +203,8 @@ class TestKeywordSearch:
 
         assert results[0]["metadata"]["source_filename"] == "bts7200.pdf"
 
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_empty_corpus_returns_empty_list(self, mock_client, mock_collection_fn):
         """An empty (post-filter) corpus shouldn't crash BM25 indexing."""
         mock_collection = MagicMock()
@@ -227,7 +227,7 @@ class TestKeywordSearch:
 
 class TestReciprocalRankFusion:
     def test_chunk_present_in_both_lists_outranks_single_list_hits(self):
-        from src.embedding.vector_store import _reciprocal_rank_fusion
+        from techdoc.embedding.vector_store import _reciprocal_rank_fusion
 
         shared = {
             "text": "shared chunk",
@@ -254,7 +254,7 @@ class TestReciprocalRankFusion:
         assert fused[0]["text"] == "shared chunk"
 
     def test_keyword_only_hit_gets_neutral_distance_placeholder(self):
-        from src.embedding.vector_store import _reciprocal_rank_fusion
+        from techdoc.embedding.vector_store import _reciprocal_rank_fusion
 
         keyword_only = {
             "text": "keyword-only chunk",
@@ -269,7 +269,7 @@ class TestReciprocalRankFusion:
         assert fused[0]["distance"] == 0.5
 
     def test_respects_n_results_limit(self):
-        from src.embedding.vector_store import _reciprocal_rank_fusion
+        from techdoc.embedding.vector_store import _reciprocal_rank_fusion
 
         chunks = [
             {
@@ -289,8 +289,8 @@ class TestReciprocalRankFusion:
 
 
 class TestQueryCollection:
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_returns_results_with_expected_keys(self, mock_client, mock_collection_fn):
         """Query results should always have text, metadata, and distance keys."""
         mock_collection = MagicMock()
@@ -310,8 +310,8 @@ class TestQueryCollection:
         assert "metadata" in results[0]
         assert "distance" in results[0]
 
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_empty_collection_returns_empty_list(self, mock_client, mock_collection_fn):
         """Querying an empty collection should return empty list, not crash."""
         mock_collection = MagicMock()
@@ -328,8 +328,8 @@ class TestQueryCollection:
 
 
 class TestListIndexedDocuments:
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_empty_collection_returns_empty_list(self, mock_client, mock_collection_fn):
         mock_collection = MagicMock()
         mock_collection.count.return_value = 0
@@ -337,8 +337,8 @@ class TestListIndexedDocuments:
 
         assert list_indexed_documents() == []
 
-    @patch("src.embedding.vector_store.get_or_create_collection")
-    @patch("src.embedding.vector_store.get_chroma_client")
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
     def test_groups_and_counts_by_source_filename(self, mock_client, mock_collection_fn):
         mock_collection = MagicMock()
         mock_collection.count.return_value = 3
@@ -367,7 +367,7 @@ class TestDocumentOutlinePersistence:
     def outlines_in_tmp_dir(self, tmp_path):
         """Route outline storage to a throwaway directory instead of the
         real vectorstore/outlines/ — these tests write real files."""
-        with patch("src.embedding.vector_store.settings.vectorstore_dir", tmp_path):
+        with patch("techdoc.embedding.vector_store.settings.vectorstore_dir", tmp_path):
             yield tmp_path
 
     def _document(self, filename: str, outline: list[OutlineEntry]) -> DocumentContent:

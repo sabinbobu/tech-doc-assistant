@@ -24,7 +24,7 @@ against the live index this session):
                                                        all. No chunk boundary
                                                        reconstructs "the whole
                                                        TOC" — see
-                                                       src/retrieval/structure.py.
+                                                       src/techdoc/retrieval/structure.py.
 
 Retrieval quality was never the bottleneck for the procedural case — for the
 literal "Short to Ground" question this module was built to fix, retrieval
@@ -48,8 +48,8 @@ from typing import Literal
 import opik
 from pydantic import BaseModel
 
-from src.config import settings
-from src.generation import llm_client
+from techdoc.config import settings
+from techdoc.generation import llm_client
 
 logger = logging.getLogger(__name__)
 
@@ -153,11 +153,11 @@ def _call_llm(question: str) -> str:
     Call the configured LLM provider and return the raw response text.
 
     Provider dispatch (OpenAI / Anthropic / OpenRouter) lives in
-    src/generation/llm_client.py, shared with generator.py and
+    src/techdoc/generation/llm_client.py, shared with generator.py and
     query_rewrite.py. This wrapper's job is just resolving the
     classification-specific model override before delegating — kept as a
     named function so tests can keep patching
-    "src.retrieval.query_plan._call_llm".
+    "techdoc.retrieval.query_plan._call_llm".
     """
     model = settings.query_plan_model or settings.llm_model
     return llm_client.call_llm(SYSTEM_PROMPT, question, max_tokens=256, model=model)

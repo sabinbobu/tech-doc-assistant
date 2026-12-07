@@ -10,7 +10,7 @@ Claude Desktop spawns this script as a child process and communicates
 over stdin/stdout — no HTTP server, no ports, no authentication needed.
 
 RUN STANDALONE (for testing):
-    uv run python src/mcp_server/server.py
+    uv run python src/techdoc/mcp_server/server.py
 
 CONNECT TO CLAUDE DESKTOP:
     See mcp_server/README.md for configuration instructions.
@@ -26,15 +26,15 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.config import ConfigError, settings, validate_runtime_config
-from src.embedding.vector_store import (
+from techdoc.config import ConfigError, settings, validate_runtime_config
+from techdoc.embedding.vector_store import (
     get_chroma_client,
     get_or_create_collection,
     query_collection,
 )
-from src.generation.generator import generate_answer
-from src.retrieval.rerank import rerank
-from src.retrieval.rerank import warm_up as warm_up_reranker
+from techdoc.generation.generator import generate_answer
+from techdoc.retrieval.rerank import rerank
+from techdoc.retrieval.rerank import warm_up as warm_up_reranker
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -149,7 +149,7 @@ async def docs_search(params: SearchInput) -> str:
 
     This tool performs RETRIEVAL ONLY — no LLM call, no answer generation.
     Results ARE reranked by a local cross-encoder (no LLM involved — see
-    src/retrieval/rerank.py) for the same reason docs_ask's answers are:
+    src/techdoc/retrieval/rerank.py) for the same reason docs_ask's answers are:
     hybrid search's fused ranking is a fast approximation, and a model that
     actually reads query+passage together orders results more accurately.
     For a complete Q&A answer with citations, use docs_ask instead.
@@ -175,7 +175,7 @@ async def docs_search(params: SearchInput) -> str:
     """
     try:
         # Same candidate-pool-then-rerank pattern as generate_answer() in
-        # src/generation/generator.py: fetch more than n_results so the
+        # src/techdoc/generation/generator.py: fetch more than n_results so the
         # reranker has something to actually re-sort.
         candidate_k = max(settings.retrieval_candidate_k, params.n_results)
         candidates = query_collection(params.query, n_results=candidate_k)

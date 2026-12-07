@@ -58,8 +58,8 @@ required-environments = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["src*", "evaluation*"]
+where = ["src", "."]
+include = ["techdoc*", "evaluation*"]
 
 [tool.ruff]
 target-version = "py311"
@@ -80,7 +80,7 @@ select = [
 # ── Pytest configuration ──
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["src", "."]
 
 # ── MyPy configuration ──
 [tool.mypy]

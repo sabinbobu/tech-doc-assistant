@@ -156,7 +156,7 @@ RAGAS, `n=36`, default config (`evaluation/results/eval_results_20260902_215850.
 | Answer relevancy | **0.849** | ≥ 0.70 | 0.832 |
 | Context precision | **0.862** | ≥ 0.70 | 0.763 |
 
-Faithfulness moved 0.757 → 0.894 **without a single change to `src/generation/`**. It was suppressed
+Faithfulness moved 0.757 → 0.894 **without a single change to `src/techdoc/generation/`**. It was suppressed
 by retrieval surfacing the wrong page, not by prompt quality — the kind of conclusion you can only
 draw when retrieval and generation are measured separately.
 
@@ -174,7 +174,7 @@ Measured on an Intel Mac, CPU-only torch, via Opik traces:
 Read that first row carefully. A trace taken on a cold process shows a ~9 s `rerank` span that is
 almost entirely model load — reading it as steady state makes the reranker look like **54%** of
 end-to-end latency when warm it is closer to **6%**. The fix was `warm_up()` at process start
-(`src/retrieval/rerank.py:74`), not a smaller model and not a hosted API.
+(`src/techdoc/retrieval/rerank.py:74`), not a smaller model and not a hosted API.
 
 ---
 
@@ -215,7 +215,7 @@ cp .env.example .env          # add your OPENAI_API_KEY
 cp your-document.pdf data/raw/
 
 python scripts/reingest.py --wipe    # build the index
-streamlit run src/ui/app.py          # http://localhost:8501
+streamlit run src/techdoc/ui/app.py          # http://localhost:8501
 ```
 
 `data/raw/` ships empty — the PDFs used for the benchmarks are gitignored, so bring your own.
@@ -244,10 +244,10 @@ Three public entry points. Everything else is an implementation detail.
 **Ingest a corpus** — offline, run once per document set:
 
 ```python
-from src.ingestion.pdf_reader import extract_all_pdfs
-from src.chunking.cleaner import clean_document
-from src.chunking.chunker import chunk_document
-from src.embedding.vector_store import embed_chunks, save_document_outline
+from techdoc.ingestion.pdf_reader import extract_all_pdfs
+from techdoc.chunking.cleaner import clean_document
+from techdoc.chunking.chunker import chunk_document
+from techdoc.embedding.vector_store import embed_chunks, save_document_outline
 
 for doc in extract_all_pdfs("data/raw"):
     cleaned = clean_document(doc)          # statistical header/footer removal
@@ -258,7 +258,7 @@ for doc in extract_all_pdfs("data/raw"):
 **Retrieve passages** — hybrid search, no LLM call, no cost:
 
 ```python
-from src.embedding.vector_store import query_collection
+from techdoc.embedding.vector_store import query_collection
 
 chunks = query_collection(
     "absolute maximum VS rating",
@@ -271,7 +271,7 @@ chunks = query_collection(
 **Answer a question** — the full pipeline: route → retrieve → rerank → generate:
 
 ```python
-from src.generation.generator import generate_answer
+from techdoc.generation.generator import generate_answer
 
 answer = generate_answer(
     "What are the four protection functions?",
@@ -286,13 +286,13 @@ answer.sources           # list[RetrievedContext] — text, citation, page_numbe
 print(answer.formatted_sources)
 ```
 
-`Answer` is a Pydantic model (`src/generation/models.py`). Citations are structurally enforced —
+`Answer` is a Pydantic model (`src/techdoc/generation/models.py`). Citations are structurally enforced —
 there is no code path that returns an answer without its sources.
 
 **Warm the reranker** if you're running a long-lived process:
 
 ```python
-from src.retrieval.rerank import warm_up
+from techdoc.retrieval.rerank import warm_up
 warm_up()   # absorbs the 12.4 s model load at startup instead of on the first user query
 ```
 
@@ -316,7 +316,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
       "command": "uv",
       "args": [
         "run", "--directory", "/absolute/path/to/tech-doc-assistant",
-        "python", "src/mcp_server/server.py"
+        "python", "src/techdoc/mcp_server/server.py"
       ],
       "env": { "OPENAI_API_KEY": "sk-..." }
     }
@@ -330,13 +330,13 @@ Fully quit and reopen Claude Desktop, then:
 
 Claude calls `docs_status` then `docs_ask` and returns a cited answer from your local corpus.
 
-Test the server standalone with `uv run python src/mcp_server/server.py` — it should print
+Test the server standalone with `uv run python src/techdoc/mcp_server/server.py` — it should print
 `ChromaDB ready — N chunks indexed`.
 
 ### 3. Streamlit UI
 
 ```bash
-streamlit run src/ui/app.py
+streamlit run src/techdoc/ui/app.py
 ```
 
 Sidebar for document upload and per-document retrieval scoping; main area shows the transcript with
@@ -421,7 +421,7 @@ latency, token count and cost.
 ### Module map
 
 ```
-src/
+src/techdoc/
 ├── config.py                  Pydantic settings — one source of truth, env-overridable.
 │                              Read the comments here before tuning anything; they carry
 │                              the measurements behind each default.
@@ -460,7 +460,7 @@ scripts/reingest.py            Wipe + rebuild the index from data/raw/ only
 
 ## Configuration
 
-All settings live in `src/config.py` and are overridable by environment variable or `.env`.
+All settings live in `src/techdoc/config.py` and are overridable by environment variable or `.env`.
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
@@ -475,7 +475,7 @@ All settings live in `src/config.py` and are overridable by environment variable
 | `RETRIEVAL_CANDIDATE_K` | No | `20` | Pool fed to the reranker; must be ≥ `RETRIEVAL_TOP_K` |
 | `RERANKING_ENABLED` | No | `true` | Kill switch — retrieval still works when off |
 | `RERANKER_MODEL` | No | `cross-encoder/ms-marco-MiniLM-L6-v2` | |
-| `QUERY_REWRITE_ENABLED` | No | `false` | Off by measurement — read `src/config.py` before enabling |
+| `QUERY_REWRITE_ENABLED` | No | `false` | Off by measurement — read `src/techdoc/config.py` before enabling |
 | `QUERY_PLANNING_ENABLED` | No | `true` | Question routing |
 | `OPIK_TRACK_DISABLE` | No | unset | `true` makes all tracing a pass-through |
 
@@ -519,7 +519,7 @@ python -c "import sqlite3;print(sqlite3.connect('vectorstore/chroma.sqlite3').ex
 
 ```bash
 pytest tests/ -q                                    # 168 tests, ~14 s
-pytest tests/ -v --cov=src --cov-report=term-missing
+pytest tests/ -v --cov=techdoc --cov-report=term-missing
 ```
 
 Every test mocks its LLM and embedding calls — no API keys, no cost, fully deterministic.
@@ -573,7 +573,7 @@ interfaces.
 **`temperature=0`.** RAG answers should be reproducible and factual. Creativity adds nothing here.
 
 **ChromaDB over Pinecone/Weaviate.** Local persistence, zero infrastructure. All vector-DB logic is
-isolated in `src/embedding/vector_store.py` and is swappable if scale ever demands it.
+isolated in `src/techdoc/embedding/vector_store.py` and is swappable if scale ever demands it.
 
 ---
 

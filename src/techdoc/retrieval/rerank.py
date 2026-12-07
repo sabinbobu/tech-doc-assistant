@@ -32,7 +32,7 @@ import logging
 
 import opik
 
-from src.config import settings
+from techdoc.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +46,7 @@ def _get_model():
 
     Lazy because importing sentence_transformers pulls in torch — that cost
     (several seconds) should only be paid the first time reranking is
-    actually used, not on every `import src.retrieval.rerank`.
+    actually used, not on every `import techdoc.retrieval.rerank`.
     """
     global _model, _model_load_failed
 
@@ -85,7 +85,7 @@ def warm_up() -> bool:
     That gap is a trap for anyone reading a single trace: it looks exactly like
     a slow reranker, and the obvious "fix" (swap the model, shrink the candidate
     pool, call a reranking API) targets the 296ms rather than the 12.4s. See the
-    benchmark comment on settings.reranker_model in src/config.py.
+    benchmark comment on settings.reranker_model in src/techdoc/config.py.
 
     Long-lived processes (the Streamlit app, the MCP server) call this at
     startup, moving that one-time cost to boot where a user isn't waiting on it.

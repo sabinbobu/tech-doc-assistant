@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     )
 
     # ── Paths ──
-    project_root: Path = Path(__file__).parent.parent
+    project_root: Path = Path(__file__).resolve().parents[2]
     data_raw_dir: Path = project_root / "data" / "raw"
     data_processed_dir: Path = project_root / "data" / "processed"
     vectorstore_dir: Path = project_root / "vectorstore"
@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # ── LLM Configuration ──
     # We support OpenAI, Anthropic, and OpenRouter (a proxy exposing many
     # providers, including free-tier models, behind one OpenAI-compatible API —
-    # see src/generation/llm_client.py).
+    # see src/techdoc/generation/llm_client.py).
     openai_api_key: str = ""
     anthropic_api_key: str = ""
     openrouter_api_key: str = ""
@@ -110,7 +110,7 @@ class Settings(BaseSettings):
     #   - Turning reranking off for "simple" queries reverts a measured n=36
     #     win: recall@8 0.967 -> 1.000, MRR 0.800 -> 0.872.
     # The actual fix for the cold-start cost was warming the model at process
-    # startup instead — see warm_up() in src/retrieval/rerank.py.
+    # startup instead — see warm_up() in src/techdoc/retrieval/rerank.py.
     #
     # One more trap, also measured: inference latency decays with process IDLE
     # time. After 5s idle a rerank takes 300ms; after 12s idle, 1,386ms; the
@@ -126,7 +126,7 @@ class Settings(BaseSettings):
     reranking_enabled: bool = True
 
     # Rewrite the user's question into a cleaner search query before it hits
-    # the index — see src/retrieval/query_rewrite.py.
+    # the index — see src/techdoc/retrieval/query_rewrite.py.
     #
     # Defaults OFF, unlike reranking_enabled. Measured on this project's own
     # RAGAS eval (see CLAUDE.md-equivalent history / eval_results_*.json):
@@ -147,14 +147,14 @@ class Settings(BaseSettings):
 
     # Max output tokens for a generated answer. 1024 is enough for a lookup
     # answer with citations but truncates a multi-step configuration
-    # procedure mid-sentence — synthesis mode (src/retrieval/query_plan.py)
+    # procedure mid-sentence — synthesis mode (src/techdoc/retrieval/query_plan.py)
     # requests a larger budget explicitly rather than raising this default,
     # since most questions are still simple lookups that don't need it.
     max_answer_tokens: int = 1024
     synthesis_answer_tokens: int = 3000
 
     # Classify each question as lookup / procedural / structural and, for
-    # procedural questions, decompose it into sub-queries (src/retrieval/
+    # procedural questions, decompose it into sub-queries (src/techdoc/retrieval/
     # query_plan.py). Unlike query_rewrite_enabled, this defaults ON — it's
     # not an optional optimization measured to regress something that
     # already worked, it's the actual fix for two concrete, verified

@@ -28,10 +28,10 @@ import logging
 
 from evaluation.dataset import EVALUATION_DATASET
 from evaluation.retrieval_metrics import score_dataset
-from src.config import settings
-from src.embedding.vector_store import query_collection
-from src.retrieval.query_rewrite import rewrite_query
-from src.retrieval.rerank import rerank
+from techdoc.config import settings
+from techdoc.embedding.vector_store import query_collection
+from techdoc.retrieval.query_rewrite import rewrite_query
+from techdoc.retrieval.rerank import rerank
 
 # Quiet by design — this script's own summary table is the output, not logs
 # from the pipeline it's driving.
@@ -52,7 +52,7 @@ def _retrieve_hybrid_rerank(question: str, candidate_k: int, top_k: int) -> list
 
 def _retrieve_hybrid_rerank_rewrite(question: str, candidate_k: int, top_k: int) -> list[dict]:
     """Everything on: query rewriting feeds retrieval, then reranking.
-    Shipped with query_rewrite_enabled=False by default — see src/config.py
+    Shipped with query_rewrite_enabled=False by default — see src/techdoc/config.py
     for why (measured regression). Still useful here to re-check that
     finding whenever the rewrite prompt changes."""
     search_query, _identifiers = rewrite_query(question)
@@ -61,7 +61,7 @@ def _retrieve_hybrid_rerank_rewrite(question: str, candidate_k: int, top_k: int)
 
 
 # Cumulative stages, matching the sequence this project's own RAGAS history
-# was measured in (see src/config.py's query_rewrite_enabled comment) — each
+# was measured in (see src/techdoc/config.py's query_rewrite_enabled comment) — each
 # stage adds one capability on top of the last, so a regression is
 # attributable to the stage that introduced it.
 STAGES = {

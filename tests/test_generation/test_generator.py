@@ -10,11 +10,11 @@ from unittest.mock import patch
 
 import pytest
 
-from src.config import settings
-from src.generation.generator import _is_refusal, generate_answer
-from src.generation.models import Answer
-from src.generation.prompts import build_user_prompt
-from src.retrieval.query_plan import QueryPlan
+from techdoc.config import settings
+from techdoc.generation.generator import _is_refusal, generate_answer
+from techdoc.generation.models import Answer
+from techdoc.generation.prompts import build_user_prompt
+from techdoc.retrieval.query_plan import QueryPlan
 
 # ── Fixtures ──
 
@@ -70,7 +70,7 @@ class TestBuildUserPrompt:
     def test_includes_section_when_chunk_has_one(self, sample_raw_chunks):
         """A chunk from a document with an outline should surface its
         section in the passage header — the whole point of tagging chunks
-        with document structure (src/chunking/chunker.py's
+        with document structure (src/techdoc/chunking/chunker.py's
         document.section_for_page call)."""
         sample_raw_chunks[0]["metadata"]["section"] = "4 Deviations"
         prompt = build_user_prompt("What is a deviation?", sample_raw_chunks)
@@ -106,7 +106,7 @@ class TestGenerateAnswer:
         non-determinism this file's own docstring says to avoid.
         """
         with patch(
-            "src.generation.generator.rerank",
+            "techdoc.generation.generator.rerank",
             side_effect=lambda query, candidates, top_k: candidates[:top_k],
         ) as mock:
             yield mock
@@ -121,7 +121,7 @@ class TestGenerateAnswer:
         on every test run.
         """
         with patch(
-            "src.generation.generator.rewrite_query",
+            "techdoc.generation.generator.rewrite_query",
             side_effect=lambda question: (question, []),
         ) as mock:
             yield mock
@@ -130,7 +130,7 @@ class TestGenerateAnswer:
     def mock_plan_query(self):
         """
         generate_answer's first step now classifies the question via a real
-        LLM call (src/retrieval/query_plan.py). These tests exist to check
+        LLM call (src/techdoc/retrieval/query_plan.py). These tests exist to check
         generator logic for the (pre-existing) lookup path — routing itself
         has its own tests in tests/test_retrieval/test_query_plan.py — so
         default every test here to "lookup" mode, matching what these tests
@@ -138,13 +138,13 @@ class TestGenerateAnswer:
         specifically exercise procedural/structural routing override this.
         """
         with patch(
-            "src.generation.generator.plan_query",
+            "techdoc.generation.generator.plan_query",
             return_value=QueryPlan(mode="lookup", sub_queries=[]),
         ) as mock:
             yield mock
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_returns_answer_object(self, mock_retrieval, mock_llm, sample_raw_chunks):
         """generate_answer should always return an Answer object."""
         mock_retrieval.return_value = sample_raw_chunks
@@ -158,8 +158,8 @@ class TestGenerateAnswer:
         assert result.question == "What is a deviation?"
         assert result.mode == "lookup"
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_has_answer_true_when_answered(self, mock_retrieval, mock_llm, sample_raw_chunks):
         """has_answer should be True when LLM provides a real answer."""
         mock_retrieval.return_value = sample_raw_chunks
@@ -169,8 +169,8 @@ class TestGenerateAnswer:
 
         assert result.has_answer is True
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_has_answer_false_when_not_in_context(
         self, mock_retrieval, mock_llm, sample_raw_chunks
     ):
@@ -184,8 +184,8 @@ class TestGenerateAnswer:
 
         assert result.has_answer is False
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_has_answer_true_for_partial_answer_mentioning_the_refusal_phrase(
         self, mock_retrieval, mock_llm, sample_raw_chunks
     ):
@@ -193,7 +193,7 @@ class TestGenerateAnswer:
         covered must not be flagged as a total failure -- this is the bug
         _is_refusal exists to fix. The old substring check treated this
         exact shape of answer as a refusal, which then hid its own Sources
-        panel in the UI (src/ui/app.py) behind a "no information" warning."""
+        panel in the UI (src/techdoc/ui/app.py) behind a "no information" warning."""
         mock_retrieval.return_value = sample_raw_chunks
         mock_llm.return_value = (
             "The sensor reports Overtemperature and Short-Circuit faults "
@@ -207,7 +207,7 @@ class TestGenerateAnswer:
 
         assert result.has_answer is True
 
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator.query_collection")
     def test_empty_retrieval_returns_graceful_answer(self, mock_retrieval):
         """Should return a helpful message when no chunks are retrieved."""
         mock_retrieval.return_value = []
@@ -217,8 +217,8 @@ class TestGenerateAnswer:
         assert result.has_answer is False
         assert "ingestion" in result.answer.lower()
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_reranks_candidates_before_prompting(
         self, mock_retrieval, mock_llm, mock_rerank, sample_raw_chunks
     ):
@@ -240,8 +240,8 @@ class TestGenerateAnswer:
         )
         assert result.sources[0].page_number == reversed_chunks[0]["metadata"]["page_number"]
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_retrieves_using_rewritten_search_query(
         self, mock_retrieval, mock_llm, mock_rewrite_query, sample_raw_chunks
     ):
@@ -262,8 +262,8 @@ class TestGenerateAnswer:
         prompt_sent_to_llm = mock_llm.call_args[0][0]
         assert "What, exactly, is a deviation in MISRA compliance?" in prompt_sent_to_llm
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_rewrite_failure_falls_back_to_original_question(
         self, mock_retrieval, mock_llm, mock_rewrite_query, sample_raw_chunks
     ):
@@ -283,8 +283,8 @@ class TestGenerateAnswer:
         retrieval_query = mock_retrieval.call_args[0][0]
         assert retrieval_query == "What is a deviation?"
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_forwards_source_filenames_to_retrieval(
         self, mock_retrieval, mock_llm, sample_raw_chunks
     ):
@@ -303,8 +303,8 @@ class TestGenerateAnswer:
             source_filenames=["MISRA-Compliance-2020.pdf"],
         )
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_llm_failure_raises_clear_runtime_error(
         self, mock_retrieval, mock_llm, sample_raw_chunks
     ):
@@ -315,8 +315,8 @@ class TestGenerateAnswer:
         with pytest.raises(RuntimeError, match="LLM call failed"):
             generate_answer("What is a deviation?")
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_sources_populated_from_chunks(self, mock_retrieval, mock_llm, sample_raw_chunks):
         """Answer sources should map correctly from retrieved chunks."""
         mock_retrieval.return_value = sample_raw_chunks
@@ -328,8 +328,8 @@ class TestGenerateAnswer:
         assert result.sources[0].page_number == 14
         assert result.sources[1].page_number == 15
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_rerank_score_threaded_into_sources(
         self, mock_retrieval, mock_llm, mock_rerank, sample_raw_chunks
     ):
@@ -347,8 +347,8 @@ class TestGenerateAnswer:
 
         assert result.sources[0].rerank_score == 0.87
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_missing_rerank_score_defaults_to_none(
         self, mock_retrieval, mock_llm, sample_raw_chunks
     ):
@@ -362,8 +362,8 @@ class TestGenerateAnswer:
 
         assert result.sources[0].rerank_score is None
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_procedural_mode_retrieves_once_per_sub_query(
         self, mock_retrieval, mock_llm, mock_plan_query, sample_raw_chunks
     ):
@@ -384,8 +384,8 @@ class TestGenerateAnswer:
         called_queries = [call.args[0] for call in mock_retrieval.call_args_list]
         assert called_queries == ["pin configuration", "protection features", "diagnosis timing"]
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_procedural_mode_dedupes_across_sub_queries(
         self, mock_retrieval, mock_llm, mock_plan_query, mock_rerank
     ):
@@ -416,8 +416,8 @@ class TestGenerateAnswer:
         reranked_input = mock_rerank.call_args[0][1]
         assert len(reranked_input) == 1
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_procedural_mode_uses_synthesis_prompt_and_larger_budget(
         self, mock_retrieval, mock_llm, mock_plan_query, sample_raw_chunks
     ):
@@ -426,8 +426,8 @@ class TestGenerateAnswer:
         for procedural mode -- SYSTEM_PROMPT's "use ONLY the provided
         context" framing is exactly what caused the original refusal this
         feature exists to fix."""
-        from src.config import settings
-        from src.generation.prompts import SYNTHESIS_SYSTEM_PROMPT
+        from techdoc.config import settings
+        from techdoc.generation.prompts import SYNTHESIS_SYSTEM_PROMPT
 
         mock_plan_query.return_value = QueryPlan(mode="procedural", sub_queries=["pin config"])
         mock_retrieval.return_value = sample_raw_chunks
@@ -441,8 +441,8 @@ class TestGenerateAnswer:
         assert kwargs["max_tokens"] == settings.synthesis_answer_tokens
         assert result.mode == "procedural"
 
-    @patch("src.generation.generator._call_llm")
-    @patch("src.generation.generator.query_collection")
+    @patch("techdoc.generation.generator._call_llm")
+    @patch("techdoc.generation.generator.query_collection")
     def test_procedural_mode_with_no_sub_queries_falls_back_to_the_question(
         self, mock_retrieval, mock_llm, mock_plan_query, sample_raw_chunks
     ):
@@ -461,23 +461,23 @@ class TestGenerateAnswer:
     def test_structural_mode_renders_full_toc_without_calling_llm(self, mock_plan_query):
         """Structural mode must never call the LLM -- an LLM reformatting an
         already-correct outline can only make it less accurate, never more.
-        See src/retrieval/structure.py's module docstring."""
+        See src/techdoc/retrieval/structure.py's module docstring."""
         mock_plan_query.return_value = QueryPlan(mode="structural", sub_queries=[])
 
         with (
             patch(
-                "src.generation.generator.list_indexed_documents",
+                "techdoc.generation.generator.list_indexed_documents",
                 return_value=[{"filename": "ds.pdf"}],
             ),
             patch(
-                "src.generation.generator.load_document_outline",
+                "techdoc.generation.generator.load_document_outline",
                 return_value=[{"level": 1, "title": "1 Overview", "page": 1}],
             ),
             patch(
-                "src.generation.generator.render_toc_for_all_documents",
+                "techdoc.generation.generator.render_toc_for_all_documents",
                 return_value="ds.pdf:\n  - 1 Overview (page 1)",
             ) as mock_render,
-            patch("src.generation.generator._call_llm") as mock_llm,
+            patch("techdoc.generation.generator._call_llm") as mock_llm,
         ):
             result = generate_answer("List the table of contents")
 
@@ -499,11 +499,11 @@ class TestGenerateAnswer:
 
         with (
             patch(
-                "src.generation.generator.list_indexed_documents",
+                "techdoc.generation.generator.list_indexed_documents",
                 return_value=[{"filename": "ds.pdf"}],
             ),
-            patch("src.generation.generator.find_sections", return_value=[match]) as mock_find,
-            patch("src.generation.generator._call_llm") as mock_llm,
+            patch("techdoc.generation.generator.find_sections", return_value=[match]) as mock_find,
+            patch("techdoc.generation.generator._call_llm") as mock_llm,
         ):
             result = generate_answer("Which sections cover diagnostics?")
 
@@ -519,11 +519,11 @@ class TestGenerateAnswer:
 
         with (
             patch(
-                "src.generation.generator.list_indexed_documents",
+                "techdoc.generation.generator.list_indexed_documents",
                 return_value=[{"filename": "ds.pdf"}],
             ),
-            patch("src.generation.generator.find_sections", return_value=[]),
-            patch("src.generation.generator._call_llm") as mock_llm,
+            patch("techdoc.generation.generator.find_sections", return_value=[]),
+            patch("techdoc.generation.generator._call_llm") as mock_llm,
         ):
             result = generate_answer("Which sections cover blorp?")
 
@@ -536,7 +536,7 @@ class TestRetrieveForProcedural:
     tests above which check it's wired in correctly."""
 
     def test_unions_results_across_sub_queries(self):
-        from src.generation.generator import _retrieve_for_procedural
+        from techdoc.generation.generator import _retrieve_for_procedural
 
         def fake_query_collection(query, n_results, source_filenames):
             return [
@@ -546,32 +546,38 @@ class TestRetrieveForProcedural:
                 }
             ]
 
-        with patch("src.generation.generator.query_collection", side_effect=fake_query_collection):
+        with patch(
+            "techdoc.generation.generator.query_collection",
+            side_effect=fake_query_collection,
+        ):
             result = _retrieve_for_procedural(["a", "b", "c"], None, candidate_k=10)
 
         assert len(result) == 3
 
     def test_dedupes_by_source_filename_and_chunk_index(self):
-        from src.generation.generator import _retrieve_for_procedural
+        from techdoc.generation.generator import _retrieve_for_procedural
 
         shared = {"text": "x", "metadata": {"source_filename": "ds.pdf", "chunk_index": 5}}
 
-        with patch("src.generation.generator.query_collection", return_value=[shared]):
+        with patch("techdoc.generation.generator.query_collection", return_value=[shared]):
             result = _retrieve_for_procedural(["a", "b"], None, candidate_k=10)
 
         assert len(result) == 1
 
     def test_same_chunk_index_different_document_is_not_deduped(self):
-        """chunk_index restarts per document (src/embedding/vector_store.py)
+        """chunk_index restarts per document (src/techdoc/embedding/vector_store.py)
         -- (source_filename, chunk_index) is the real identity, not
         chunk_index alone."""
-        from src.generation.generator import _retrieve_for_procedural
+        from techdoc.generation.generator import _retrieve_for_procedural
 
         def fake_query_collection(query, n_results, source_filenames):
             filename = "a.pdf" if query == "first" else "b.pdf"
             return [{"text": query, "metadata": {"source_filename": filename, "chunk_index": 0}}]
 
-        with patch("src.generation.generator.query_collection", side_effect=fake_query_collection):
+        with patch(
+            "techdoc.generation.generator.query_collection",
+            side_effect=fake_query_collection,
+        ):
             result = _retrieve_for_procedural(["first", "second"], None, candidate_k=10)
 
         assert len(result) == 2
@@ -583,7 +589,7 @@ class TestRetrieveForProcedural:
 class TestAnswerModel:
     def test_formatted_sources_deduplicates(self):
         """Same citation appearing twice should appear once in formatted output."""
-        from src.generation.models import RetrievedContext
+        from techdoc.generation.models import RetrievedContext
 
         sources = [
             RetrievedContext(

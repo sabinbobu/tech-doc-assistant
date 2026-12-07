@@ -21,7 +21,7 @@ This is fine for our pipeline — we process whole documents at once.
 import logging
 from collections import Counter
 
-from src.ingestion.models import DocumentContent, PageContent
+from techdoc.ingestion.models import DocumentContent, PageContent
 
 logger = logging.getLogger(__name__)
 

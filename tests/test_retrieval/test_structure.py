@@ -9,8 +9,8 @@ save/load round-trip).
 
 from unittest.mock import patch
 
-from src.ingestion.models import OutlineEntry
-from src.retrieval.structure import find_sections, render_toc, render_toc_for_all_documents
+from techdoc.ingestion.models import OutlineEntry
+from techdoc.retrieval.structure import find_sections, render_toc, render_toc_for_all_documents
 
 
 def _entry(level: int, title: str, page: int) -> OutlineEntry:
@@ -24,7 +24,7 @@ class TestRenderToc:
             _entry(1, "2 Block Diagram", 3),
             _entry(2, "2.1 Details", 3),
         ]
-        with patch("src.retrieval.structure.load_document_outline", return_value=outline):
+        with patch("techdoc.retrieval.structure.load_document_outline", return_value=outline):
             result = render_toc("ds.pdf")
 
         assert result is not None
@@ -39,11 +39,11 @@ class TestRenderToc:
         assert (child_indent - child_line_start) > (parent_indent - parent_line_start)
 
     def test_returns_none_when_document_has_no_outline(self):
-        with patch("src.retrieval.structure.load_document_outline", return_value=None):
+        with patch("techdoc.retrieval.structure.load_document_outline", return_value=None):
             assert render_toc("scanned.pdf") is None
 
     def test_returns_none_for_empty_outline(self):
-        with patch("src.retrieval.structure.load_document_outline", return_value=[]):
+        with patch("techdoc.retrieval.structure.load_document_outline", return_value=[]):
             assert render_toc("empty.pdf") is None
 
 
@@ -51,11 +51,11 @@ class TestRenderTocForAllDocuments:
     def test_combines_multiple_documents(self):
         with (
             patch(
-                "src.retrieval.structure.list_indexed_documents",
+                "techdoc.retrieval.structure.list_indexed_documents",
                 return_value=[{"filename": "a.pdf"}, {"filename": "b.pdf"}],
             ),
             patch(
-                "src.retrieval.structure.load_document_outline",
+                "techdoc.retrieval.structure.load_document_outline",
                 side_effect=lambda name: [_entry(1, f"Chapter in {name}", 1)],
             ),
         ):
@@ -67,11 +67,11 @@ class TestRenderTocForAllDocuments:
     def test_skips_documents_with_no_outline_instead_of_erroring(self):
         with (
             patch(
-                "src.retrieval.structure.list_indexed_documents",
+                "techdoc.retrieval.structure.list_indexed_documents",
                 return_value=[{"filename": "a.pdf"}, {"filename": "scanned.pdf"}],
             ),
             patch(
-                "src.retrieval.structure.load_document_outline",
+                "techdoc.retrieval.structure.load_document_outline",
                 side_effect=lambda name: None if name == "scanned.pdf" else [_entry(1, "X", 1)],
             ),
         ):
@@ -83,11 +83,11 @@ class TestRenderTocForAllDocuments:
     def test_respects_source_filenames_filter(self):
         with (
             patch(
-                "src.retrieval.structure.list_indexed_documents",
+                "techdoc.retrieval.structure.list_indexed_documents",
                 return_value=[{"filename": "a.pdf"}, {"filename": "b.pdf"}],
             ),
             patch(
-                "src.retrieval.structure.load_document_outline",
+                "techdoc.retrieval.structure.load_document_outline",
                 side_effect=lambda name: [_entry(1, "X", 1)],
             ),
         ):
@@ -99,10 +99,10 @@ class TestRenderTocForAllDocuments:
     def test_no_documents_have_outlines_returns_a_message_not_empty_string(self):
         with (
             patch(
-                "src.retrieval.structure.list_indexed_documents",
+                "techdoc.retrieval.structure.list_indexed_documents",
                 return_value=[{"filename": "scanned.pdf"}],
             ),
-            patch("src.retrieval.structure.load_document_outline", return_value=None),
+            patch("techdoc.retrieval.structure.load_document_outline", return_value=None),
         ):
             result = render_toc_for_all_documents()
 
@@ -117,7 +117,7 @@ class TestFindSections:
             _entry(2, "9.3 Diagnosis in OFF state", 45),
             _entry(1, "10 Package", 55),
         ]
-        with patch("src.retrieval.structure.load_document_outline", return_value=outline):
+        with patch("techdoc.retrieval.structure.load_document_outline", return_value=outline):
             result = find_sections("ds.pdf", "DIAGNOS")
 
         assert len(result) == 2
@@ -125,7 +125,7 @@ class TestFindSections:
 
     def test_no_match_returns_empty_list_not_none(self):
         with patch(
-            "src.retrieval.structure.load_document_outline",
+            "techdoc.retrieval.structure.load_document_outline",
             return_value=[_entry(1, "1 Overview", 1)],
         ):
             result = find_sections("ds.pdf", "nonexistent term")
@@ -133,5 +133,5 @@ class TestFindSections:
         assert result == []
 
     def test_document_with_no_outline_returns_empty_list(self):
-        with patch("src.retrieval.structure.load_document_outline", return_value=None):
+        with patch("techdoc.retrieval.structure.load_document_outline", return_value=None):
             assert find_sections("scanned.pdf", "anything") == []

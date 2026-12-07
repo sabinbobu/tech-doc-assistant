@@ -15,19 +15,19 @@ import logging
 
 import opik
 
-from src.config import settings
-from src.embedding.vector_store import (
+from techdoc.config import settings
+from techdoc.embedding.vector_store import (
     list_indexed_documents,
     load_document_outline,
     query_collection,
 )
-from src.generation.llm_client import call_llm
-from src.generation.models import Answer, RetrievedContext
-from src.generation.prompts import SYNTHESIS_SYSTEM_PROMPT, SYSTEM_PROMPT, build_user_prompt
-from src.retrieval.query_plan import QueryPlan, plan_query
-from src.retrieval.query_rewrite import rewrite_query
-from src.retrieval.rerank import rerank
-from src.retrieval.structure import find_sections, render_toc_for_all_documents
+from techdoc.generation.llm_client import call_llm
+from techdoc.generation.models import Answer, RetrievedContext
+from techdoc.generation.prompts import SYNTHESIS_SYSTEM_PROMPT, SYSTEM_PROMPT, build_user_prompt
+from techdoc.retrieval.query_plan import QueryPlan, plan_query
+from techdoc.retrieval.query_rewrite import rewrite_query
+from techdoc.retrieval.rerank import rerank
+from techdoc.retrieval.structure import find_sections, render_toc_for_all_documents
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +49,7 @@ def _is_refusal(answer_text: str) -> bool:
     routinely contains a sentence like "...the documentation does not contain
     information about this topic in code form, but Section 8 describes...".
     The substring test flagged that whole answer as a failure, and the UI
-    (src/ui/app.py) then hid the Sources panel and showed a "no information"
+    (src/techdoc/ui/app.py) then hid the Sources panel and showed a "no information"
     warning over a perfectly good answer.
 
     The prompt instructs the model to emit the refusal as its *entire*
@@ -93,7 +93,7 @@ def generate_answer(
 
     # ── Step 1: Classify and route ──
     # Three question shapes need three different strategies — see
-    # src/retrieval/query_plan.py's module docstring for why one strategy
+    # src/techdoc/retrieval/query_plan.py's module docstring for why one strategy
     # for all three was exactly what was broken (verified: a "guide me step
     # by step" question got refused even though retrieval had the right
     # page, and "list the table of contents" has no chunk-retrieval answer
@@ -227,7 +227,7 @@ def _generate_structural_answer(
 ) -> Answer:
     """
     Answer a structural question directly from the document outline — no
-    chunk retrieval, no LLM call. See src/retrieval/structure.py's module
+    chunk retrieval, no LLM call. See src/techdoc/retrieval/structure.py's module
     docstring for why: there's no chunk boundary that reconstructs "the
     whole table of contents", and an LLM reformatting an already-correct
     outline can only make it less accurate, never more.
@@ -273,11 +273,11 @@ def _call_llm(
     Call the configured LLM provider and return the response text.
 
     The actual provider dispatch (OpenAI / Anthropic / OpenRouter) lives in
-    src/generation/llm_client.py, shared with query_rewrite.py and
+    src/techdoc/generation/llm_client.py, shared with query_rewrite.py and
     query_plan.py. This wrapper's job is just resolving generator.py's own
     default token budget before delegating — kept as a named function (rather
     than calling call_llm() directly from generate_answer()) so every existing
-    test can keep patching "src.generation.generator._call_llm".
+    test can keep patching "techdoc.generation.generator._call_llm".
 
     Args:
         user_prompt: The fully constructed prompt with context + question.

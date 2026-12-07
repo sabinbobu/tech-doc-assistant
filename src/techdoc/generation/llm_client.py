@@ -34,7 +34,7 @@ providers — callers (generator.py) wrap it and turn the exception into a
 clear, user-facing error instead.
 """
 
-from src.config import settings
+from techdoc.config import settings
 
 
 def call_llm(

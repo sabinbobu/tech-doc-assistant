@@ -12,11 +12,11 @@ NOTE: If you already ran this script before, ChromaDB has your chunks cached.
 import logging
 logging.basicConfig(level=logging.INFO, format="%(name)s - %(message)s")
 
-from src.ingestion.pdf_reader import extract_text_from_pdf
-from src.chunking.cleaner import clean_document
-from src.chunking.chunker import chunk_document, get_chunk_stats
-from src.embedding.vector_store import embed_chunks
-from src.generation.generator import generate_answer
+from techdoc.ingestion.pdf_reader import extract_text_from_pdf
+from techdoc.chunking.cleaner import clean_document
+from techdoc.chunking.chunker import chunk_document, get_chunk_stats
+from techdoc.embedding.vector_store import embed_chunks
+from techdoc.generation.generator import generate_answer
 
 # ── Steps 1-3: Ingest, Clean, Chunk ──
 print("\n=== INGESTION + CHUNKING ===")

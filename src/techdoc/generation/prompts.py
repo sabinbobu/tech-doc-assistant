@@ -49,7 +49,7 @@ procedure using the CAL pin [Source: manual.pdf, page 15].\""""
 
 
 # ── Synthesis prompt ──
-# Used for "procedural" mode (src/retrieval/query_plan.py) — configuration
+# Used for "procedural" mode (src/techdoc/retrieval/query_plan.py) — configuration
 # guides, worked examples, step-by-step procedures. A datasheet or standard
 # documents pins, registers, thresholds, and protection mechanisms; it does
 # NOT document a configuration procedure as a finished recipe. SYSTEM_PROMPT
@@ -136,8 +136,8 @@ def build_user_prompt(question: str, context_chunks: list[dict]) -> str:
     context_parts = []
     for i, chunk in enumerate(context_chunks, 1):
         citation = chunk["metadata"].get("citation", "Unknown source")
-        # section (src/chunking/models.py's Chunk.section, from the document's
-        # own outline — see src/ingestion/models.py's section_for_page) is
+        # section (src/techdoc/chunking/models.py's Chunk.section, from the document's
+        # own outline — see src/techdoc/ingestion/models.py's section_for_page) is
         # absent for documents with no embedded outline; only label the
         # passage with it when we actually have it.
         section = chunk["metadata"].get("section")

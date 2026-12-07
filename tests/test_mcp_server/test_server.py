@@ -19,7 +19,7 @@ import asyncio
 import json
 from unittest.mock import patch
 
-from src.mcp_server.server import SearchInput, docs_search
+from techdoc.mcp_server.server import SearchInput, docs_search
 
 
 def _candidate(text: str, page: int, source: str = "misra.pdf") -> dict:
@@ -40,8 +40,8 @@ class TestDocsSearchReranking:
         candidate_k, per the same pattern as generate_answer() — so
         reranking has something to actually re-sort."""
         with (
-            patch("src.mcp_server.server.query_collection", return_value=[]) as mock_query,
-            patch("src.mcp_server.server.rerank", return_value=[]),
+            patch("techdoc.mcp_server.server.query_collection", return_value=[]) as mock_query,
+            patch("techdoc.mcp_server.server.rerank", return_value=[]),
         ):
             asyncio.run(docs_search(SearchInput(query="what is a deviation", n_results=3)))
 
@@ -59,8 +59,8 @@ class TestDocsSearchReranking:
             {**candidates[0], "rerank_score": 0.1},
         ]
         with (
-            patch("src.mcp_server.server.query_collection", return_value=candidates),
-            patch("src.mcp_server.server.rerank", return_value=reranked) as mock_rerank,
+            patch("techdoc.mcp_server.server.query_collection", return_value=candidates),
+            patch("techdoc.mcp_server.server.rerank", return_value=reranked) as mock_rerank,
         ):
             result = asyncio.run(docs_search(SearchInput(query="what is a deviation", n_results=2)))
 
@@ -76,8 +76,8 @@ class TestDocsSearchReranking:
         fails to load — docs_search must not crash serializing that."""
         candidates = [_candidate("some passage", 1)]
         with (
-            patch("src.mcp_server.server.query_collection", return_value=candidates),
-            patch("src.mcp_server.server.rerank", return_value=candidates),
+            patch("techdoc.mcp_server.server.query_collection", return_value=candidates),
+            patch("techdoc.mcp_server.server.rerank", return_value=candidates),
         ):
             result = asyncio.run(docs_search(SearchInput(query="what is a deviation", n_results=1)))
 
@@ -86,8 +86,8 @@ class TestDocsSearchReranking:
 
     def test_empty_collection_returns_graceful_message(self):
         with (
-            patch("src.mcp_server.server.query_collection", return_value=[]),
-            patch("src.mcp_server.server.rerank", return_value=[]),
+            patch("techdoc.mcp_server.server.query_collection", return_value=[]),
+            patch("techdoc.mcp_server.server.rerank", return_value=[]),
         ):
             result = asyncio.run(docs_search(SearchInput(query="what is a deviation", n_results=5)))
 

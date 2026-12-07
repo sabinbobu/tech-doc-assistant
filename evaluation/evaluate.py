@@ -57,9 +57,9 @@ def collect_rag_outputs(dataset: list[dict]) -> list[dict]:
     - ground_truth (from your dataset)
     """
     # Import here to avoid circular imports and to fail fast if pipeline broken
-    from src.config import settings
-    from src.embedding.vector_store import query_collection
-    from src.generation.generator import generate_answer
+    from techdoc.config import settings
+    from techdoc.embedding.vector_store import query_collection
+    from techdoc.generation.generator import generate_answer
 
     samples = []
 

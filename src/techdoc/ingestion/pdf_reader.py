@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pymupdf as fitz
 
-from src.ingestion.models import DocumentContent, OutlineEntry, PageContent
+from techdoc.ingestion.models import DocumentContent, OutlineEntry, PageContent
 
 logger = logging.getLogger(__name__)
 

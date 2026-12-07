@@ -27,8 +27,8 @@ break because the rewriter broke.
 import json
 import logging
 
-from src.config import settings
-from src.generation import llm_client
+from techdoc.config import settings
+from techdoc.generation import llm_client
 
 logger = logging.getLogger(__name__)
 
@@ -81,10 +81,10 @@ def _call_llm(question: str) -> str:
     Call the configured LLM provider and return the raw response text.
 
     Provider dispatch (OpenAI / Anthropic / OpenRouter) lives in
-    src/generation/llm_client.py, shared with generator.py and query_plan.py.
+    src/techdoc/generation/llm_client.py, shared with generator.py and query_plan.py.
     This wrapper's job is just resolving the rewrite-specific model override
     before delegating — kept as a named function so tests can keep patching
-    "src.retrieval.query_rewrite._call_llm".
+    "techdoc.retrieval.query_rewrite._call_llm".
     """
     model = settings.rewrite_model or settings.llm_model
     return llm_client.call_llm(SYSTEM_PROMPT, question, max_tokens=256, model=model)

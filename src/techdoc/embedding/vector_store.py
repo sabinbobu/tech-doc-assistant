@@ -25,9 +25,9 @@ from chromadb.api.types import Metadata, Where
 from chromadb.utils import embedding_functions
 from rank_bm25 import BM25Okapi
 
-from src.chunking.models import Chunk
-from src.config import settings
-from src.ingestion.models import DocumentContent, OutlineEntry
+from techdoc.chunking.models import Chunk
+from techdoc.config import settings
+from techdoc.ingestion.models import DocumentContent, OutlineEntry
 
 logger = logging.getLogger(__name__)
 
@@ -248,7 +248,7 @@ def save_document_outline(document: DocumentContent) -> None:
     A no-op (writes an empty list) for documents with no outline — callers
     don't need to check first. Called once per document, alongside
     embed_chunks(), by every ingestion entry point (scripts/reingest.py,
-    src/ui/app.py's upload flow).
+    src/techdoc/ui/app.py's upload flow).
     """
     path = _outline_path(document.filename)
     payload = [entry.model_dump() for entry in document.outline]
