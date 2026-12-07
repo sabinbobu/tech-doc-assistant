@@ -11,8 +11,8 @@ mocking the ChromaDB collection.
 
 from unittest.mock import MagicMock, patch
 
-from src.retrieval import rerank as rerank_module
-from src.retrieval.rerank import rerank
+from techdoc.retrieval import rerank as rerank_module
+from techdoc.retrieval.rerank import rerank
 
 
 def _candidate(text: str, source_filename: str = "doc.pdf") -> dict:

@@ -8,9 +8,6 @@ WHY WE TRACK METADATA PER CHUNK:
 When the LLM answers "What does Rule 8.4 say?", we need to tell the user
 WHERE that answer came from: which document, which page.
 Without metadata, we have answers but no citations — useless in production.
-
-Think of it like a CAN frame: the payload (text) is useless without
-the identifier (metadata) telling you what system sent it and what it means.
 """
 
 from pydantic import BaseModel, Field

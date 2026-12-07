@@ -6,9 +6,8 @@ We implement two strategies here:
   2. SimpleCharacterSplitter — a naive baseline for comparison
 
 WHY TWO STRATEGIES?
-In embedded, you'd benchmark two different filter algorithms before committing
-to one. Same here. Having a naive baseline lets you measure whether the
-"smart" strategy actually performs better during evaluation.
+The naive baseline exists so evaluation can measure whether the recursive
+strategy actually performs better, rather than assuming it.
 
 RECURSIVE CHARACTER SPLITTER — HOW IT WORKS:
 It tries to split on natural boundaries in order of preference:
@@ -20,10 +19,6 @@ It tries to split on natural boundaries in order of preference:
 This preserves semantic coherence much better than "cut every 1000 chars."
 A rule description in MISRA won't get cut in the middle of a sentence —
 the splitter will prefer to cut at the nearest paragraph break.
-
-ANALOGY: Like packetizing a CAN message — you prefer natural frame boundaries
-over arbitrary byte counts, but you fall back to byte-level splitting
-if the message is too long regardless.
 """
 
 import logging
@@ -32,8 +27,8 @@ from dataclasses import dataclass
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from src.chunking.models import Chunk
-from src.ingestion.models import DocumentContent
+from techdoc.chunking.models import Chunk
+from techdoc.ingestion.models import DocumentContent
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +71,6 @@ class ChunkingConfig:
 
     Separate from the global Settings because we might want to experiment
     with different chunking configs without changing the app-wide config.
-    Like having per-module #defines instead of global constants.
     """
 
     chunk_size: int = 1000  # Target characters per chunk
@@ -174,11 +168,7 @@ def get_chunk_stats(chunks: list[Chunk]) -> dict:
     """
     Compute statistics about a set of chunks.
 
-    WHY THIS EXISTS:
-    In embedded, after running your filter algorithm you'd check the output
-    signal characteristics before moving to the next stage.
-    Same here — inspect your chunks before feeding them to the embedder.
-    Call this and log the output whenever you change chunking config.
+    Log this whenever the chunking config changes, before re-embedding.
 
     Returns a dict with min/max/avg chunk sizes and total chunk count.
     """

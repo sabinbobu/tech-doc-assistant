@@ -7,9 +7,9 @@ Each function is responsible for one visual section and handles its own state.
 
 import streamlit as st
 
-from src.config import settings
-from src.generation.models import Answer
-from src.ui.formatting import (
+from techdoc.config import settings
+from techdoc.generation.models import Answer
+from techdoc.ui.formatting import (
     MODE_COLORS,
     MODE_LABELS,
     format_scores,
@@ -66,7 +66,7 @@ def render_sidebar(snapshot: dict) -> list[str] | None:
 
                 if st.session_state.processing and uploaded_file:
                     with st.spinner("Extracting, cleaning, chunking, embedding..."):
-                        from src.ui.app import run_ingestion_pipeline
+                        from techdoc.ui.app import run_ingestion_pipeline
 
                         try:
                             result = run_ingestion_pipeline(

@@ -6,8 +6,7 @@ classification (query_plan.py). Before this module existed, all three had their
 own copy of the same "if anthropic call X else call Y" dispatch — a third
 provider meant writing it a third time. Now it's written once.
 
-ANALOGY: This is the HAL layer underneath the app's three LLM call sites — they
-each still decide WHAT to ask (system prompt, user prompt, token budget) and
+The three call sites each still decide WHAT to ask (system prompt, user prompt, token budget) and
 WHICH model override applies to them, but none of them know how to actually
 reach OpenAI vs. Anthropic vs. OpenRouter. That knowledge lives here only.
 
@@ -35,7 +34,7 @@ providers — callers (generator.py) wrap it and turn the exception into a
 clear, user-facing error instead.
 """
 
-from src.config import settings
+from techdoc.config import settings
 
 
 def call_llm(

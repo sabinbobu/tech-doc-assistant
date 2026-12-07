@@ -26,7 +26,7 @@ class RetrievedContext(BaseModel):
         default=None,
         description=(
             "Cross-encoder relevance score (higher is more relevant) — see "
-            "src/retrieval/rerank.py. None when reranking is disabled or the "
+            "src/techdoc/retrieval/rerank.py. None when reranking is disabled or the "
             "model failed to load; sources are still returned, just in "
             "hybrid search's own order in that case."
         ),
@@ -54,7 +54,7 @@ class Answer(BaseModel):
     mode: Literal["lookup", "procedural", "structural"] = Field(
         default="lookup",
         description=(
-            "How this question was routed (src/retrieval/query_plan.py) — which strategy "
+            "How this question was routed (src/techdoc/retrieval/query_plan.py) — which strategy "
             "produced this answer. The UI uses this to label the answer and to know whether "
             "to look for (Inferred)/(Not specified) markers, which only 'procedural' answers "
             "are prompted to emit."

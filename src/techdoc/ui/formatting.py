@@ -7,7 +7,7 @@ This module is isolated so it's readable and trivially verifiable with pytest.
 
 from typing import Literal
 
-from src.generation.models import RetrievedContext
+from techdoc.generation.models import RetrievedContext
 
 
 def style_inference_markers(text: str) -> str:

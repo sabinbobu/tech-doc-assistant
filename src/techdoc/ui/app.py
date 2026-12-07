@@ -20,20 +20,21 @@ from pathlib import Path
 
 import streamlit as st
 
-from src.chunking.chunker import chunk_document
-from src.chunking.cleaner import clean_document
-from src.embedding.vector_store import (
+from techdoc.chunking.chunker import chunk_document
+from techdoc.chunking.cleaner import clean_document
+from techdoc.config import ConfigError, validate_runtime_config
+from techdoc.embedding.vector_store import (
     embed_chunks,
     get_chroma_client,
     get_or_create_collection,
     list_indexed_documents,
     save_document_outline,
 )
-from src.generation.generator import generate_answer
-from src.generation.models import Answer
-from src.ingestion.pdf_reader import extract_text_from_pdf
-from src.retrieval.rerank import warm_up as warm_up_reranker
-from src.ui.components import (
+from techdoc.generation.generator import generate_answer
+from techdoc.generation.models import Answer
+from techdoc.ingestion.pdf_reader import extract_text_from_pdf
+from techdoc.retrieval.rerank import warm_up as warm_up_reranker
+from techdoc.ui.components import (
     render_empty_state,
     render_sidebar,
     render_turn,
@@ -148,7 +149,7 @@ def run_ingestion_pipeline(pdf_bytes: bytes, display_name: str) -> dict:
         embed_chunks(chunks)
 
         # Persist the document's TOC (pymupdf outline) as a JSON sidecar so
-        # "structural" mode (see src/retrieval/structure.py) can answer
+        # "structural" mode (see src/techdoc/retrieval/structure.py) can answer
         # table-of-contents questions for this document without a chunk
         # retrieval that would never reconstruct a whole TOC from fragments.
         save_document_outline(cleaned)
@@ -182,6 +183,23 @@ def main() -> None:
     st.caption("Upload technical PDFs and ask questions in plain English.")
 
     init_session_state()
+
+    # Check credentials before doing any work. Without this the first symptom
+    # of a missing key is a raw 401 from inside the embedding call, rendered
+    # through st.error at the bottom of ask() — a stack trace where a setup
+    # instruction belongs.
+    #
+    # The `return` after st.stop() is not redundant. st.stop() halts the script
+    # by raising, but only under a real Streamlit runtime; imported directly
+    # (as a test does) it is a no-op and execution falls through to the
+    # reranker load and then to the exact ValueError this block exists to
+    # prevent. Returning makes the guard hold in both worlds.
+    try:
+        validate_runtime_config()
+    except ConfigError as exc:
+        st.error(str(exc))
+        st.stop()
+        return
 
     # Before the first question, not during it — see warm_reranker's docstring.
     warm_reranker()

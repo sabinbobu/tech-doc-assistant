@@ -1,22 +1,16 @@
 """
 MCP Server for the Technical Documentation Assistant.
 
-This wraps your RAG pipeline in the Model Context Protocol —
-exposing it as a standardized interface any MCP-compatible client
-can call: Claude Desktop, VS Code extensions, other AI agents.
-
-ANALOGY:
-Your RAG pipeline is an ECU with custom firmware.
-This file is the OBD-II adapter — it translates the standard protocol
-into calls your ECU understands, without modifying the ECU itself.
+Exposes the RAG pipeline over the Model Context Protocol, so any MCP client
+(Claude Desktop, IDE extensions, other agents) can call it as tools. The
+pipeline itself is not modified; this module only adapts it to the protocol.
 
 TRANSPORT: stdio (local tool, runs as a subprocess)
-This is the correct choice for a local portfolio project.
 Claude Desktop spawns this script as a child process and communicates
 over stdin/stdout — no HTTP server, no ports, no authentication needed.
 
 RUN STANDALONE (for testing):
-    uv run python src/mcp_server/server.py
+    uv run python src/techdoc/mcp_server/server.py
 
 CONNECT TO CLAUDE DESKTOP:
     See mcp_server/README.md for configuration instructions.
@@ -24,6 +18,7 @@ CONNECT TO CLAUDE DESKTOP:
 
 import json
 import logging
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -31,15 +26,15 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.config import settings
-from src.embedding.vector_store import (
+from techdoc.config import ConfigError, settings, validate_runtime_config
+from techdoc.embedding.vector_store import (
     get_chroma_client,
     get_or_create_collection,
     query_collection,
 )
-from src.generation.generator import generate_answer
-from src.retrieval.rerank import rerank
-from src.retrieval.rerank import warm_up as warm_up_reranker
+from techdoc.generation.generator import generate_answer
+from techdoc.retrieval.rerank import rerank
+from techdoc.retrieval.rerank import warm_up as warm_up_reranker
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -154,7 +149,7 @@ async def docs_search(params: SearchInput) -> str:
 
     This tool performs RETRIEVAL ONLY — no LLM call, no answer generation.
     Results ARE reranked by a local cross-encoder (no LLM involved — see
-    src/retrieval/rerank.py) for the same reason docs_ask's answers are:
+    src/techdoc/retrieval/rerank.py) for the same reason docs_ask's answers are:
     hybrid search's fused ranking is a fast approximation, and a model that
     actually reads query+passage together orders results more accurately.
     For a complete Q&A answer with citations, use docs_ask instead.
@@ -180,7 +175,7 @@ async def docs_search(params: SearchInput) -> str:
     """
     try:
         # Same candidate-pool-then-rerank pattern as generate_answer() in
-        # src/generation/generator.py: fetch more than n_results so the
+        # src/techdoc/generation/generator.py: fetch more than n_results so the
         # reranker has something to actually re-sort.
         candidate_k = max(settings.retrieval_candidate_k, params.n_results)
         candidates = query_collection(params.query, n_results=candidate_k)
@@ -350,4 +345,15 @@ async def docs_status() -> str:
 
 # ── Entry point ──
 if __name__ == "__main__":
+    # Fail before mcp.run() rather than returning an opaque {"error": ...} from
+    # every tool call. Note the stderr: stdout IS the MCP transport here, so
+    # printing a setup message there would corrupt the protocol stream. Claude
+    # Desktop surfaces a server's stderr in its logs, which is where someone
+    # debugging a dead server actually looks.
+    try:
+        validate_runtime_config()
+    except ConfigError as exc:
+        print(f"\n{exc}\n", file=sys.stderr)
+        raise SystemExit(1) from exc
+
     mcp.run()  # stdio transport by default — correct for Claude Desktop

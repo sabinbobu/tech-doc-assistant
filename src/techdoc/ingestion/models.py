@@ -1,18 +1,6 @@
 """
 Data models for document ingestion.
 
-WHY WE DEFINE MODELS FIRST:
-In embedded C, before writing any logic, you define your data structures:
-    typedef struct {
-        uint8_t channel;
-        uint16_t fault_code;
-        char description[64];
-    } FaultRecord;
-
-In Python with Pydantic, we do the same thing — but with runtime validation.
-If someone passes a string where we expect an int, Pydantic catches it immediately.
-This is like having compile-time AND runtime type checking.
-
 These models define what a "document" and a "page" look like as they flow
 through our pipeline. Every function will speak in terms of these types.
 """
@@ -27,7 +15,6 @@ class PageContent(BaseModel):
     Why track page numbers? For citations!
     When the LLM answers a question, we want to say
     "Source: document.pdf, page 42" — users need to verify answers.
-    In automotive, traceability is everything (think ISO 26262).
     """
 
     page_number: int = Field(description="1-indexed page number")

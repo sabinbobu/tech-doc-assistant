@@ -9,9 +9,9 @@ We test three things:
 
 import pytest
 
-from src.chunking.chunker import ChunkingConfig, chunk_document, get_chunk_stats
-from src.chunking.cleaner import clean_document, detect_repeating_lines
-from src.ingestion.models import DocumentContent, OutlineEntry, PageContent
+from techdoc.chunking.chunker import ChunkingConfig, chunk_document, get_chunk_stats
+from techdoc.chunking.cleaner import clean_document, detect_repeating_lines
+from techdoc.ingestion.models import DocumentContent, OutlineEntry, PageContent
 
 # ── Fixtures ──
 # Reusable test data — like test vectors in embedded unit testing

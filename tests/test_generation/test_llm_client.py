@@ -1,5 +1,5 @@
 """
-Tests for the shared LLM gateway (src/generation/llm_client.py).
+Tests for the shared LLM gateway (src/techdoc/generation/llm_client.py).
 
 This is where provider dispatch (openai/anthropic/openrouter) is actually
 tested — generator.py, query_rewrite.py, and query_plan.py all delegate here,
@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.generation import llm_client
+from techdoc.generation import llm_client
 
 
 def _openai_style_response(text: str) -> MagicMock:

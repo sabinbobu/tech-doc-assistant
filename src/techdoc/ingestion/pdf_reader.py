@@ -2,18 +2,12 @@
 PDF text extraction using PyMuPDF (fitz).
 
 WHY PyMuPDF AND NOT PyPDF2 OR pdfplumber?
-- PyMuPDF is written in C/C++ (you'll appreciate this!) — it's 10-50x faster
+- PyMuPDF is a C library binding — 10-50x faster than pure-Python parsers
 - Better text extraction quality, especially for complex layouts
 - Handles tables and columns better than alternatives
 - The library is imported as 'fitz' (named after the rendering engine)
 
-ANALOGY TO YOUR EMBEDDED WORLD:
-This module is like a UART/SPI driver — it's the lowest-level interface
-that reads raw data (PDF bytes) and converts it into something our
-application can work with (structured text). Just like you wouldn't
-parse CAN frames in your application layer, we isolate PDF parsing here.
-
-The rest of the pipeline never needs to know how PDFs work internally.
+PDF parsing is isolated here; the rest of the pipeline never needs to know how PDFs work internally.
 """
 
 import logging
@@ -21,7 +15,7 @@ from pathlib import Path
 
 import pymupdf as fitz
 
-from src.ingestion.models import DocumentContent, OutlineEntry, PageContent
+from techdoc.ingestion.models import DocumentContent, OutlineEntry, PageContent
 
 logger = logging.getLogger(__name__)
 

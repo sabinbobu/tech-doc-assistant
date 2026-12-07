@@ -9,8 +9,8 @@ Infineon/MISRA/Epson corpus during development, not a unit test).
 
 from unittest.mock import patch
 
-from src.retrieval import query_plan as query_plan_module
-from src.retrieval.query_plan import plan_query
+from techdoc.retrieval import query_plan as query_plan_module
+from techdoc.retrieval.query_plan import plan_query
 
 
 class TestPlanQuery:
@@ -108,7 +108,7 @@ class TestPlanQuery:
 class TestCallLlmDelegatesToLlmClient:
     """
     Provider dispatch itself (openai/anthropic/openrouter) is now
-    src/generation/llm_client.py's job and tested there
+    src/techdoc/generation/llm_client.py's job and tested there
     (tests/test_generation/test_llm_client.py) -- these tests only check
     that query_plan._call_llm resolves its model override correctly and
     hands off to that shared gateway with the right arguments.

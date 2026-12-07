@@ -11,15 +11,15 @@ from unittest.mock import patch
 
 import pytest
 
-from src.retrieval import query_rewrite as query_rewrite_module
-from src.retrieval.query_rewrite import rewrite_query
+from techdoc.retrieval import query_rewrite as query_rewrite_module
+from techdoc.retrieval.query_rewrite import rewrite_query
 
 
 class TestRewriteQuery:
     @pytest.fixture(autouse=True)
     def enabled(self):
         """
-        query_rewrite_enabled defaults to False (see src/config.py — measured
+        query_rewrite_enabled defaults to False (see src/techdoc/config.py — measured
         to regress faithfulness on this project's own eval). This class
         tests rewrite_query()'s own logic when the feature IS on; the one
         test that specifically covers the disabled path overrides this with
@@ -90,7 +90,7 @@ class TestRewriteQuery:
 class TestCallLlmDelegatesToLlmClient:
     """
     Provider dispatch itself (openai/anthropic/openrouter) is now
-    src/generation/llm_client.py's job and tested there
+    src/techdoc/generation/llm_client.py's job and tested there
     (tests/test_generation/test_llm_client.py) -- these tests only check
     that query_rewrite._call_llm resolves its model override correctly and
     hands off to that shared gateway with the right arguments.
