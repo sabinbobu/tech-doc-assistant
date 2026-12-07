@@ -6,9 +6,6 @@ Separation of concerns. The PDF reader's job is extraction.
 The cleaner's job is data quality. Mixing them would make both harder to test
 and harder to swap out later (e.g., if you want a different cleaning strategy).
 
-Same principle as in embedded: your UART driver doesn't do protocol parsing.
-Your protocol layer doesn't touch hardware registers. Each layer has one job.
-
 STRATEGY — Content-based repetition detection:
 We scan all pages, find lines that appear on more than N% of pages,
 and flag them as headers/footers. This is more robust than y-coordinate
@@ -95,8 +92,7 @@ def clean_page(page: PageContent, lines_to_remove: set[str]) -> PageContent:
 
     Returns a NEW PageContent with cleaned text.
     We never mutate the original — immutability makes pipelines
-    easier to reason about and test. Same principle as avoiding
-    global state in embedded firmware.
+    easier to reason about and test.
 
     Args:
         page: Original page content.

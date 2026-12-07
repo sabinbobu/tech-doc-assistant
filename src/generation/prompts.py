@@ -5,11 +5,9 @@ WHY PROMPTS ARE IN THEIR OWN MODULE:
 Prompts are logic, not strings. They determine answer quality,
 citation format, and how the LLM handles edge cases.
 Keeping them here means you can iterate on prompts independently
-of the generation code — and test them in isolation.
-
-Think of prompts like PID tuning parameters in your embedded world:
-small changes have large effects, and you want them versioned and
-auditable, not buried in business logic.
+of the generation code — and test them in isolation. Small wording changes
+have large measured effects, so they are kept versioned and auditable rather
+than buried in generation logic.
 """
 
 # ── System prompt ──

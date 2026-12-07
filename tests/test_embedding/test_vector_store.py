@@ -1,19 +1,8 @@
 """
 Tests for the embedding module.
 
-KEY CONCEPT — MOCKING:
-We do NOT call the real OpenAI API in unit tests. Reasons:
-  1. Costs money on every test run
-  2. Slow (network latency)
-  3. Tests should be deterministic — network failures shouldn't fail your tests
-  4. BMW will expect you to know this pattern
-
-Instead we use unittest.mock to replace the real ChromaDB collection
-with a fake one that behaves predictably.
-
-ANALOGY: In embedded HIL testing, you don't connect a real engine
-to test your ECU software — you use a simulator that produces
-known signals. Mocking is the software equivalent.
+The ChromaDB collection is replaced with a mock, so no embedding API is
+called: the tests are free, fast and deterministic.
 """
 
 from unittest.mock import MagicMock, patch

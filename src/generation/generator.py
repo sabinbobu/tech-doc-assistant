@@ -6,14 +6,9 @@ This module combines:
   2. A well-structured prompt (from generation/prompts.py)
   3. An LLM call (OpenAI or Anthropic)
 
-Into a single Answer object with citations.
-
-ANALOGY:
-If retrieval is fetching the relevant pages from your service manual,
-generation is the experienced engineer who reads those pages and
-writes a clear, cited diagnosis report.
-The engineer (LLM) is only as good as the pages you hand them (retrieval).
-This is why Steps 3 and 4 matter so much — garbage retrieval = garbage answers.
+Into a single Answer object with citations. Answer quality is bounded by
+retrieval quality, which is why retrieval and generation are evaluated
+separately (evaluation/compare.py vs evaluation/evaluate.py).
 """
 
 import logging

@@ -1,17 +1,11 @@
 """
 MCP Server for the Technical Documentation Assistant.
 
-This wraps your RAG pipeline in the Model Context Protocol —
-exposing it as a standardized interface any MCP-compatible client
-can call: Claude Desktop, VS Code extensions, other AI agents.
-
-ANALOGY:
-Your RAG pipeline is an ECU with custom firmware.
-This file is the OBD-II adapter — it translates the standard protocol
-into calls your ECU understands, without modifying the ECU itself.
+Exposes the RAG pipeline over the Model Context Protocol, so any MCP client
+(Claude Desktop, IDE extensions, other agents) can call it as tools. The
+pipeline itself is not modified; this module only adapts it to the protocol.
 
 TRANSPORT: stdio (local tool, runs as a subprocess)
-This is the correct choice for a local portfolio project.
 Claude Desktop spawns this script as a child process and communicates
 over stdin/stdout — no HTTP server, no ports, no authentication needed.
 

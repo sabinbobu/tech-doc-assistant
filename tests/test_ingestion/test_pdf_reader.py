@@ -1,17 +1,5 @@
 """
-Tests for PDF ingestion module.
-
-WHY WRITE TESTS FOR A PORTFOLIO PROJECT?
-1. BMW explicitly requires "unit testing" experience
-2. Tests ARE documentation — they show exactly how your code should be used
-3. They catch regressions when you refactor (and you WILL refactor)
-4. In an interview, tests signal engineering maturity
-
-ANALOGY: In embedded, you'd run HIL (Hardware-in-the-Loop) tests
-before flashing to the ECU. These unit tests are the Python equivalent —
-they verify your logic works correctly before integration.
-
-We use pytest because it's the Python standard (like Unity for embedded C testing).
+Tests for the PDF ingestion module: data models and page-text cleaning.
 """
 
 import pytest
@@ -21,7 +9,6 @@ from src.ingestion.models import DocumentContent, OutlineEntry, PageContent
 from src.ingestion.pdf_reader import _clean_page_text
 
 # ── Tests for data models ──
-# These test that our "structs" behave correctly
 
 
 class TestPageContent:

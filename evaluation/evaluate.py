@@ -158,10 +158,7 @@ def save_results(samples: list[dict], scores: dict, output_dir: Path) -> Path:
     """
     Save evaluation results to disk with timestamp.
 
-    WHY SAVE RESULTS:
-    You want to track how scores change as you improve the system.
-    Like keeping a log of firmware versions and their test results.
-    If you improve chunking in week 2, you can compare scores to week 1.
+    Timestamped so score changes can be compared across pipeline revisions.
     """
     output_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

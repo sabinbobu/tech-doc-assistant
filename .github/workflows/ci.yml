@@ -1,14 +1,5 @@
-# CI/CD Pipeline for Technical Documentation Assistant
-#
-# WHY THIS MATTERS:
-# BMW requires CI/CD experience. This runs automatically on every push:
-# 1. Lints your code (catches style issues)
-# 2. Type-checks your code (catches type errors)
-# 3. Runs all tests (catches logic errors)
-#
-# Think of it as an automated code review + regression test suite
-# that runs before any code reaches the main branch.
-# Like having an automated MISRA check on every commit.
+# Lint, format check, type check and the full (mocked) test suite on every
+# push to main and every PR.
 
 name: CI
 

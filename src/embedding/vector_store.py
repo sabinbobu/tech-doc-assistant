@@ -8,18 +8,9 @@ WHAT HAPPENS HERE:
 
 WHY CHROMADB FOR DEVELOPMENT:
 ChromaDB runs fully locally — no server, no cloud account, no cost.
-It persists to disk (our vectorstore/ directory) so you don't re-embed
-every time you restart. Think of it like an SQLite for vectors.
-
-In production at BMW you'd likely use Pinecone, Weaviate, or pgvector —
-but the interface is identical. Swapping is trivial because we isolate
-all vector DB logic here, in one module.
-
-ANALOGY:
-The embedding model is your ADC — converts raw signal (text) into
-a numerical representation your system can process.
-ChromaDB is your data logger — stores those readings with timestamps
-(metadata) so you can query them later.
+It persists to disk (the vectorstore/ directory) so restarts don't re-embed.
+All vector-DB logic is isolated in this module, so moving to pgvector or a
+hosted store touches one file.
 """
 
 import json
@@ -41,7 +32,6 @@ from src.ingestion.models import DocumentContent, OutlineEntry
 logger = logging.getLogger(__name__)
 
 # Name of the collection inside ChromaDB
-# Think of a collection like a table in SQL — groups related vectors together
 COLLECTION_NAME = "tech_docs"
 
 # Where per-document outlines are persisted — see save_document_outline().

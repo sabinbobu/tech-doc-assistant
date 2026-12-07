@@ -1,15 +1,9 @@
 """
 Application configuration using pydantic-settings.
 
-WHY THIS MATTERS:
-In embedded C, you'd have a config.h with #define macros for hardware parameters.
-This is the Python equivalent — but smarter. It:
-  1. Reads from environment variables (for secrets like API keys)
-  2. Has type validation (catches misconfiguration early)
-  3. Has defaults (so the app works out of the box for development)
-  4. Is centralized (one source of truth, not scattered magic strings)
-
-In production at BMW, you'd never hardcode an API key. This pattern is industry standard.
+Every tunable lives here: read from environment variables / .env, type-validated
+at startup, with defaults that let the package import cleanly in tests and CI
+without secrets. Secrets are never hardcoded.
 """
 
 from pathlib import Path
@@ -25,9 +19,6 @@ class Settings(BaseSettings):
     1. Environment variables (e.g., export OPENAI_API_KEY=sk-...)
     2. .env file in project root
     3. Default values defined here
-
-    This is like having a config.h with fallback defaults,
-    but environment variables can override at runtime without recompiling.
     """
 
     model_config = SettingsConfigDict(
@@ -37,9 +28,6 @@ class Settings(BaseSettings):
     )
 
     # ── Paths ──
-    # Using Path objects instead of strings — they handle OS differences
-    # (like forward vs backslash) automatically, similar to how you'd use
-    # platform-agnostic path macros in a cross-platform C project.
     project_root: Path = Path(__file__).parent.parent
     data_raw_dir: Path = project_root / "data" / "raw"
     data_processed_dir: Path = project_root / "data" / "processed"
@@ -180,8 +168,7 @@ class Settings(BaseSettings):
     query_plan_model: str | None = None
 
 
-# Singleton pattern — one settings instance for the whole app
-# In C terms, this is like a global config struct initialized once at startup
+# One settings instance for the whole process.
 settings = Settings()
 
 

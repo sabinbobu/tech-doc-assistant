@@ -2,9 +2,6 @@
 # We use a two-stage build to keep the final image small.
 # Stage 1: install dependencies
 # Stage 2: copy only what's needed to run the app
-#
-# ANALOGY: Like separating your build toolchain from your production firmware.
-# You don't ship the compiler with the ECU — same principle here.
 
 FROM python:3.11-slim AS builder
 
@@ -16,12 +13,11 @@ WORKDIR /app
 # Copy dependency files first — Docker caches this layer.
 # If only your source code changes (not dependencies),
 # Docker reuses the cached install layer. Much faster rebuilds.
-# Like precompiling your libraries separately from your application code.
 COPY pyproject.toml .
 COPY README.md .
 
 # Install production dependencies only (no dev tools in the image)
-RUN uv pip install --system --no-cache ".[eval]"
+RUN uv pip install --system --no-cache "."
 
 
 # ── Runtime stage ──
