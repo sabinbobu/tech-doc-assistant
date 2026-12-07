@@ -8,7 +8,7 @@ A RAG pipeline where every component earns its place with a measured number, not
 
 [![CI](https://github.com/sabinbobu/tech-doc-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/sabinbobu/tech-doc-assistant/actions/workflows/ci.yml)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-3110/)
-[![Tests](https://img.shields.io/badge/tests-168%20passing-brightgreen.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-179%20passing-brightgreen.svg)](#testing)
 [![recall@8](https://img.shields.io/badge/recall%408-1.000-brightgreen.svg)](#benchmarks)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
@@ -195,7 +195,7 @@ end-to-end latency when warm it is closer to **6%**. The fix was `warm_up()` at 
 | Answer token budget | 1024 lookup / 3000 procedural | Procedural answers truncated mid-step at 1024 |
 | Reference corpus | 565 chunks / 3 PDFs | Epson service manual 338, Infineon datasheet 120, MISRA standard 107. The PDFs themselves are gitignored — bring your own |
 | Eval set | 36 gold-labeled questions | 19 identifier-heavy, 17 general |
-| Test suite | 168 tests, ~14 s | Fully mocked — no API calls, no cost |
+| Test suite | 179 tests, ~15 s | Fully mocked — no API calls, no cost |
 | Observability | Opik tracing on every stage | Route / retrieve / rerank / generate, with latency + tokens + cost |
 
 ---
@@ -518,7 +518,7 @@ python -c "import sqlite3;print(sqlite3.connect('vectorstore/chroma.sqlite3').ex
 ## Testing
 
 ```bash
-pytest tests/ -q                                    # 168 tests, ~14 s
+pytest tests/ -q                                    # 179 tests, ~15 s
 pytest tests/ -v --cov=techdoc --cov-report=term-missing
 ```
 
