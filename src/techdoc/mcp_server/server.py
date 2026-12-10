@@ -16,6 +16,7 @@ CONNECT TO CLAUDE DESKTOP:
     See mcp_server/README.md for configuration instructions.
 """
 
+import asyncio
 import json
 import logging
 import sys
@@ -32,6 +33,7 @@ from techdoc.embedding.vector_store import (
     get_or_create_collection,
     query_collection,
 )
+from techdoc.extraction.specs import SpecExtractionError, extract_specs
 from techdoc.generation.generator import generate_answer
 from techdoc.retrieval.rerank import rerank
 from techdoc.retrieval.rerank import warm_up as warm_up_reranker
@@ -127,6 +129,27 @@ class AskInput(BaseModel):
     )
 
 
+class SpecInput(BaseModel):
+    """Input for the docs_extract_specs tool."""
+
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid",
+    )
+    part: str = Field(
+        ...,
+        description="Full part number of an indexed datasheet. Example: 'BTS7200-2EPA'",
+        min_length=3,
+        max_length=60,
+    )
+    section: str = Field(
+        default="absolute maximum ratings",
+        description="Which spec table or section to extract",
+        min_length=3,
+        max_length=200,
+    )
+
+
 # ── Tools ──
 
 
@@ -217,7 +240,7 @@ async def docs_search(params: SearchInput) -> str:
 
     except Exception as e:
         logger.error(f"docs_search failed: {e}")
-        return json.dumps({"error": f"Search failed: {str(e)}"})
+        return json.dumps({"error": f"Search failed ({type(e).__name__}). See server logs."})
 
 
 @mcp.tool(
@@ -288,7 +311,53 @@ async def docs_ask(params: AskInput) -> str:
 
     except Exception as e:
         logger.error(f"docs_ask failed: {e}")
-        return json.dumps({"error": f"Answer generation failed: {str(e)}"})
+        message = f"Answer generation failed ({type(e).__name__}). See server logs."
+        return json.dumps({"error": message})
+
+
+@mcp.tool(
+    name="docs_extract_specs",
+    annotations=ToolAnnotations(
+        title="Extract Datasheet Specifications",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=False,
+    ),
+)
+async def docs_extract_specs(params: SpecInput) -> str:
+    """Extract a datasheet spec table as structured JSON with page citations.
+
+    Values are strings as printed. Each number (with its sign) and each unit is
+    checked to appear somewhere on its cited page. Per parameter, "verification"
+    says how far the check went: "row" means each value is also exactly one cell
+    of that symbol's table row (in the Min/Typ/Max column where the header names
+    one); "page" means that could not be established, so a value from the wrong
+    row or column is not detected. Units, conditions and missing rows are never
+    checked per row, so verify safety-relevant limits against the page.
+
+    Args:
+        params (SpecInput): part (str) and section (str).
+
+    Returns:
+        str: on success,
+            {"part", "section", "source_filename", "parameters": [
+                {"parameter", "symbol", "min", "typ", "max", "unit",
+                 "conditions", "page", "citation", "verification"}]}
+        otherwise {"error": code, "message": reason} with no values. Codes:
+        unknown_part, ambiguous_part, no_content, invalid_output,
+        unverified_value, retrieval_failed, llm_failed, internal_error.
+    """
+    try:
+        # Retrieval and the LLM call block; keep the stdio event loop responsive.
+        result = await asyncio.to_thread(extract_specs, params.part, params.section)
+        return result.model_dump_json(indent=2)
+    except SpecExtractionError as e:
+        logger.warning(f"docs_extract_specs refused: {e.code}: {e}")
+        return json.dumps({"error": e.code, "message": str(e)})
+    except Exception as e:
+        logger.exception("docs_extract_specs failed")
+        return json.dumps({"error": "internal_error", "message": type(e).__name__})
 
 
 @mcp.tool(
@@ -334,11 +403,12 @@ async def docs_status() -> str:
         )
 
     except Exception as e:
+        logger.error(f"docs_status failed: {e}")
         return json.dumps(
             {
                 "ready": False,
                 "indexed_chunks": 0,
-                "message": f"Could not connect to vector store: {str(e)}",
+                "message": f"Could not connect to vector store ({type(e).__name__}).",
             }
         )
 

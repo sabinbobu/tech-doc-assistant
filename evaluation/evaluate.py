@@ -22,24 +22,30 @@ RAGAS METRICS WE MEASURE:
                      1.0 = all retrieved chunks are relevant, 0.0 = all noise
 
 RUN WITH:
-    uv run python evaluation/evaluate.py
+    uv run python evaluation/evaluate.py                    # dev split
+    uv run python evaluation/evaluate.py --split heldout    # not for tuning
+
+Only answerable questions are scored: RAGAS has no meaningful score for a
+correct refusal (evaluation/compare.py --answers measures abstention).
 
 REQUIRES:
     pip install -e ".[eval]"
     OPENAI_API_KEY set in .env
 """
 
+import argparse
 import json
 import logging
+import math
 from datetime import datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()  # Populate os.environ from .env so RAGAS's OpenAI() client finds the key
-
 logging.basicConfig(level=logging.INFO, format="%(name)s - %(message)s")
 logger = logging.getLogger(__name__)
+
+JUDGE_MODEL = "gpt-4o-mini"
 
 
 def collect_rag_outputs(dataset: list[dict]) -> list[dict]:
@@ -57,8 +63,6 @@ def collect_rag_outputs(dataset: list[dict]) -> list[dict]:
     - ground_truth (from your dataset)
     """
     # Import here to avoid circular imports and to fail fast if pipeline broken
-    from techdoc.config import settings
-    from techdoc.embedding.vector_store import query_collection
     from techdoc.generation.generator import generate_answer
 
     samples = []
@@ -67,24 +71,26 @@ def collect_rag_outputs(dataset: list[dict]) -> list[dict]:
         question = item["question"]
         logger.info(f"Processing question {i}/{len(dataset)}: '{question[:60]}...'")
 
-        # Use settings.retrieval_top_k for both calls, not a hardcoded number —
-        # otherwise this eval silently drifts from what the app actually
-        # retrieves whenever retrieval_top_k changes, and worse, the two calls
-        # could disagree with each other on how many chunks to use.
-        raw_chunks = query_collection(question, n_results=settings.retrieval_top_k)
-        contexts = [chunk["text"] for chunk in raw_chunks]
-
-        # Run full generation (defaults to settings.retrieval_top_k internally)
         answer_obj = generate_answer(question)
 
-        samples.append({
-            "question": question,
-            "answer": answer_obj.answer,
-            "contexts": contexts,
-            "ground_truth": item["ground_truth"],
-            "has_answer": answer_obj.has_answer,
-            "category": item.get("category", "general"),
-        })
+        # Judge against the passages the model was actually given. A separate
+        # search here would skip rewriting, routing and reranking, and score
+        # faithfulness against text the model never saw.
+        contexts = [source.text for source in answer_obj.sources]
+        if answer_obj.mode == "structural":
+            # Rendered straight from the PDF outline, so there are no passages.
+            contexts = [answer_obj.answer]
+
+        samples.append(
+            {
+                "question": question,
+                "answer": answer_obj.answer,
+                "contexts": contexts,
+                "ground_truth": item["ground_truth"],
+                "has_answer": answer_obj.has_answer,
+                "category": item.get("category", "general"),
+            }
+        )
 
         logger.info(f"  has_answer: {answer_obj.has_answer}")
 
@@ -104,14 +110,13 @@ def run_ragas_evaluation(samples: list[dict]) -> dict:
     Returns a dict with metric scores.
     """
     from datasets import Dataset
+    from langchain_openai import ChatOpenAI, OpenAIEmbeddings
     from ragas import evaluate
+    from ragas.embeddings import LangchainEmbeddingsWrapper
+    from ragas.llms import LangchainLLMWrapper
     from ragas.metrics._answer_relevance import answer_relevancy
     from ragas.metrics._context_precision import context_precision
     from ragas.metrics._faithfulness import faithfulness
-    from ragas.llms import LangchainLLMWrapper
-    from langchain_openai import ChatOpenAI
-    from ragas.embeddings import LangchainEmbeddingsWrapper
-    from langchain_openai import OpenAIEmbeddings
 
     logger.info("Running RAGAS evaluation...")
 
@@ -126,15 +131,15 @@ def run_ragas_evaluation(samples: list[dict]) -> dict:
     dataset = Dataset.from_dict(ragas_data)
 
     # Use gpt-4o as the judge for more accurate evaluation scores
-    judge_llm = LangchainLLMWrapper(ChatOpenAI(model="gpt-4o-mini"))
+    judge_llm = LangchainLLMWrapper(ChatOpenAI(model=JUDGE_MODEL))
     judge_embeddings = LangchainEmbeddingsWrapper(OpenAIEmbeddings())
 
     result = evaluate(
         dataset=dataset,
         metrics=[
-            faithfulness,        # Does answer stay within retrieved context?
-            answer_relevancy,    # Does answer address the question?
-            context_precision,   # Are retrieved chunks relevant?
+            faithfulness,  # Does answer stay within retrieved context?
+            answer_relevancy,  # Does answer address the question?
+            context_precision,  # Are retrieved chunks relevant?
         ],
         llm=judge_llm,
         embeddings=judge_embeddings,
@@ -143,18 +148,43 @@ def run_ragas_evaluation(samples: list[dict]) -> dict:
     return result
 
 
-def _mean_score(scores, key: str) -> float:
-    """Extract the mean score for a metric from RAGAS EvaluationResult.
+METRICS = ("faithfulness", "answer_relevancy", "context_precision")
 
-    RAGAS 0.4.x returns per-question lists via result[key], not single floats.
+
+def _question_scores(scores, key: str) -> list[float | None]:
+    """
+    One score per question for a metric, None where the judge call failed.
+
+    RAGAS 0.4.x returns a list via result[key] and marks a failed or timed-out
+    job as NaN, which would otherwise turn the whole mean into NaN.
     """
     val = scores[key]
-    if isinstance(val, list):
-        return sum(val) / len(val) if val else 0.0
-    return float(val)
+    values = val if isinstance(val, list) else [val]
+    return [None if math.isnan(v) else float(v) for v in values]
 
 
-def save_results(samples: list[dict], scores: dict, output_dir: Path) -> Path:
+def _mean_score(scores, key: str) -> float | None:
+    """Mean over the questions the judge scored, None when it scored none."""
+    scored = [v for v in _question_scores(scores, key) if v is not None]
+    return sum(scored) / len(scored) if scored else None
+
+
+def select_questions(dataset: list[dict], split: str) -> list[dict]:
+    """Answerable questions of one split. Entries without the keys are dev and answerable."""
+    return [
+        d
+        for d in dataset
+        if d.get("answerable", True) and (split == "all" or d.get("split", "dev") == split)
+    ]
+
+
+def save_results(
+    samples: list[dict],
+    scores: dict,
+    output_dir: Path,
+    split: str = "dev",
+    dataset: list[dict] | None = None,
+) -> Path:
     """
     Save evaluation results to disk with timestamp.
 
@@ -166,11 +196,14 @@ def save_results(samples: list[dict], scores: dict, output_dir: Path) -> Path:
 
     report = {
         "timestamp": timestamp,
+        "split": split,
         "total_questions": len(samples),
         "scores": {
-            "faithfulness": round(_mean_score(scores, "faithfulness"), 4),
-            "answer_relevancy": round(_mean_score(scores, "answer_relevancy"), 4),
-            "context_precision": round(_mean_score(scores, "context_precision"), 4),
+            key: None if (mean := _mean_score(scores, key)) is None else round(mean, 4)
+            for key in METRICS
+        },
+        "scored": {
+            key: sum(v is not None for v in _question_scores(scores, key)) for key in METRICS
         },
         "per_question": [
             {
@@ -180,9 +213,15 @@ def save_results(samples: list[dict], scores: dict, output_dir: Path) -> Path:
                 "answer_preview": s["answer"][:200] + "...",
                 "contexts_retrieved": len(s["contexts"]),
             }
-            for s in samples
+            | {key: _question_scores(scores, key)[i] for key in METRICS}
+            for i, s in enumerate(samples)
         ],
     }
+    if dataset is not None:
+        # Imported here for the same reason as the pipeline: techdoc loads late.
+        from evaluation.run_record import run_metadata
+
+        report["metadata"] = run_metadata(dataset, split) | {"judge_model": JUDGE_MODEL}
 
     with open(output_path, "w") as f:
         json.dump(report, f, indent=2)
@@ -199,24 +238,23 @@ def print_report(scores: dict, samples: list[dict]) -> None:
     print(f"  Questions evaluated:  {len(samples)}")
     print(f"  Questions answered:   {sum(1 for s in samples if s['has_answer'])}")
     print()
-    f_score = _mean_score(scores, "faithfulness")
-    ar_score = _mean_score(scores, "answer_relevancy")
-    cp_score = _mean_score(scores, "context_precision")
-
     print("  SCORES (0.0 – 1.0, higher is better):")
-    print(f"  Faithfulness:       {f_score:.3f}")
-    print(f"  Answer Relevancy:   {ar_score:.3f}")
-    print(f"  Context Precision:  {cp_score:.3f}")
-    print()
-
-    # Flag any low scores — below 0.7 needs attention
     issues = []
-    if f_score < 0.7:
-        issues.append("⚠️  Low faithfulness — LLM may be hallucinating beyond context")
-    if ar_score < 0.7:
-        issues.append("⚠️  Low answer relevancy — answers may be off-topic")
-    if cp_score < 0.7:
-        issues.append("⚠️  Low context precision — retrieval is returning noisy chunks")
+    # Flag any low scores — below 0.7 needs attention
+    for key, label, warning in (
+        ("faithfulness", "Faithfulness:", "Low faithfulness — LLM may be hallucinating"),
+        ("answer_relevancy", "Answer Relevancy:", "Low answer relevancy — answers off-topic"),
+        ("context_precision", "Context Precision:", "Low context precision — noisy chunks"),
+    ):
+        mean = _mean_score(scores, key)
+        values = _question_scores(scores, key)
+        failed = values.count(None)
+        print(f"  {label:<20}{'not scored' if mean is None else f'{mean:.3f}'}")
+        if failed:
+            issues.append(f"⚠️  {key}: {failed} of {len(values)} judgments failed")
+        if mean is not None and mean < 0.7:
+            issues.append(f"⚠️  {warning}")
+    print()
 
     if issues:
         print("  ISSUES DETECTED:")
@@ -228,20 +266,36 @@ def print_report(scores: dict, samples: list[dict]) -> None:
     print("=" * 55)
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Score the pipeline with RAGAS.")
+    parser.add_argument("--split", choices=["dev", "heldout", "all"], default="dev")
+    args = parser.parse_args(argv)
+
     from evaluation.dataset import EVALUATION_DATASET
 
+    load_dotenv()  # Populate os.environ from .env so RAGAS's OpenAI() client finds the key
+    dataset = select_questions(EVALUATION_DATASET, args.split)
+    if not dataset:
+        parser.error(f"no answerable questions in split '{args.split}'")
+
     # Step 1: Collect RAG outputs
-    logger.info(f"Evaluating {len(EVALUATION_DATASET)} questions...")
-    samples = collect_rag_outputs(EVALUATION_DATASET)
+    logger.info(f"Evaluating {len(dataset)} questions (split={args.split})...")
+    samples = collect_rag_outputs(dataset)
 
     # Step 2: Score with RAGAS
     scores = run_ragas_evaluation(samples)
 
     # Step 3: Save and display
     output_path = save_results(
-        samples, scores,
-        output_dir=Path("evaluation/results")
+        samples,
+        scores,
+        output_dir=Path("evaluation/results"),
+        split=args.split,
+        dataset=dataset,
     )
     print_report(scores, samples)
     print(f"\n  Full results saved to: {output_path}")
+
+
+if __name__ == "__main__":
+    main()

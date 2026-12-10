@@ -15,7 +15,9 @@ from pathlib import Path
 
 import pymupdf as fitz
 
+from techdoc.config import settings
 from techdoc.ingestion.models import DocumentContent, OutlineEntry, PageContent
+from techdoc.ingestion.tables import extract_tables
 
 logger = logging.getLogger(__name__)
 
@@ -79,6 +81,7 @@ def extract_text_from_pdf(
                     PageContent(
                         page_number=page_num,
                         text=cleaned_text,
+                        tables=extract_tables(page) if settings.table_extraction_enabled else [],
                     )
                 )
             else:

@@ -57,3 +57,8 @@ jobs:
 
       - name: Run tests
         run: uv run pytest tests/ -v --cov=techdoc --cov-report=term-missing
+
+      # BM25 over a committed fixture corpus, so a tokenizer or keyword-search
+      # regression fails the build without API keys or the benchmark PDFs.
+      - name: Retrieval regression gate
+        run: uv run python -m evaluation.gate

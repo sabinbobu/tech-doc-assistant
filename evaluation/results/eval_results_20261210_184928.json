@@ -1,0 +1,585 @@
+{
+  "timestamp": "20261210_184928",
+  "split": "dev",
+  "total_questions": 55,
+  "scores": {
+    "faithfulness": 0.9299,
+    "answer_relevancy": 0.8698,
+    "context_precision": 0.8339
+  },
+  "scored": {
+    "faithfulness": 55,
+    "answer_relevancy": 55,
+    "context_precision": 50
+  },
+  "per_question": [
+    {
+      "question": "What is a deviation in MISRA compliance?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "A deviation in MISRA compliance refers to an authorized exception to the MISRA guidelines, which may occur when certain violations are deemed acceptable under specific circumstances. Deviations must b...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9756466293307502,
+      "context_precision": 0.9999999999875
+    },
+    {
+      "question": "What are the categories of MISRA guidelines?",
+      "category": "classification",
+      "has_answer": true,
+      "answer_preview": "The categories of MISRA guidelines are as follows:\n\n1. Mandatory Guidelines \u2014 Violations are never permitted.\n2. Required Guidelines \u2014 Violations can only occur when supported by a deviation that defi...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0000000000000002,
+      "context_precision": 0.94999999997625
+    },
+    {
+      "question": "What is a violation in the context of MISRA compliance?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "A violation in the context of MISRA compliance refers to a situation where a guideline from the MISRA Guidelines is not adhered to in the code. Violations can occur due to various reasons, including t...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9811380531269401,
+      "context_precision": 0.9617346938638119
+    },
+    {
+      "question": "What is required to claim MISRA compliance for a software component?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "To claim MISRA compliance for a software component, the following requirements must be met:\n\n1. Development must be conducted in accordance with the process and principles described in the MISRA docum...",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.875,
+      "answer_relevancy": 0.9868887735164568,
+      "context_precision": 0.9761904761742063
+    },
+    {
+      "question": "What is a permit in MISRA compliance?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "A permit in MISRA compliance, specifically referred to as a \"deviation permit,\" defines a use case under which a violation of the MISRA guidelines may be justified. It specifies the documentation and ...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8043840928881233,
+      "context_precision": 0.9999999999833333
+    },
+    {
+      "question": "Can a mandatory MISRA guideline be deviated from?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "No, a Mandatory guideline may not be violated or deviated from in any way [Source: MISRA-Compliance-2020.pdf, page 23, Section: 5.1 Re-categorization]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.6666666666666666,
+      "answer_relevancy": 0.7594418568910094,
+      "context_precision": 0.7545918367239141
+    },
+    {
+      "question": "What should a MISRA compliance summary document contain?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "A MISRA compliance summary document should contain the following:\n\n1. The guideline compliance summary, declaring the level of compliance which is being claimed;\n2. Details of all approved deviation p...",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.6666666666666666,
+      "answer_relevancy": 0.9999995643760451,
+      "context_precision": 0.81666666664625
+    },
+    {
+      "question": "What is the difference between a guideline and a rule in MISRA?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "A guideline in MISRA is a broader term that encompasses both rules and directives. A rule is a specific type of guideline that imposes complete, objective, unambiguous requirements on the source code,...",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.8,
+      "answer_relevancy": 0.8854120505757589,
+      "context_precision": 0.8099999999838
+    },
+    {
+      "question": "What is a guideline enforcement plan (GEP)?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "A guideline enforcement plan (GEP) is a record of the methods used to provide enforcement of each guideline. It is fundamental to achieving compliance with the guidelines and should list each guidelin...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9636363601609218,
+      "context_precision": 0.9107142856991072
+    },
+    {
+      "question": "What are the two types of analysis scope for a MISRA rule?",
+      "category": "classification",
+      "has_answer": true,
+      "answer_preview": "The two types of analysis scope for a MISRA rule are \"Single Translation Unit\" and \"System.\" A Single Translation Unit rule can be checked by examining each translation unit in isolation, while some r...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9999995489899063,
+      "context_precision": null
+    },
+    {
+      "question": "What does it mean for a MISRA rule to be undecidable?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "A MISRA rule is considered undecidable if an analysis tool cannot guarantee to respond to the compliance question with a definitive \u201cYes\u201d or \u201cNo\u201d in every situation. In some cases, the tool may only b...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.0,
+      "context_precision": 0.9999999999857143
+    },
+    {
+      "question": "What information should a deviation record include?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "A deviation record should include the following information:\n\n1. The guideline(s) being violated;\n2. A concise description of the circumstances in which a violation is acceptable;\n3. The reason why th...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9610922236507404,
+      "context_precision": 0.9761904761742063
+    },
+    {
+      "question": "What are the three sources from which deviation permits may originate?",
+      "category": "classification",
+      "has_answer": true,
+      "answer_preview": "The three sources from which deviation permits may originate are:\n1. Public deviation permits, published by MISRA;\n2. Acquirer deviation permits, produced by an acquirer;\n3. Supplier deviation permits...",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.947566487888286,
+      "context_precision": 0.99999999995
+    },
+    {
+      "question": "What are the acceptable reasons for justifying a MISRA deviation?",
+      "category": "classification",
+      "has_answer": true,
+      "answer_preview": "Acceptable reasons for justifying a MISRA deviation include:\n\n1. Code quality, with an emphasis on safety and security issues [Source: MISRA-Compliance-2020.pdf, page 21].\n2. Other unspecified reasons...",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.0,
+      "context_precision": 0.9379251700546282
+    },
+    {
+      "question": "Can a Mandatory guideline be re-categorized to a different category?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "No, a Mandatory guideline may not be re-categorized in any way [Source: MISRA-Compliance-2020.pdf, page 23]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9725062550514643,
+      "context_precision": 0.9999999999875
+    },
+    {
+      "question": "What happens to violations of a guideline that has been re-categorized as Disapplied?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "Violations of guidelines re-categorized as Disapplied are disregarded altogether [Source: MISRA-Compliance-2020.pdf, page 24]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9781622344399858,
+      "context_precision": 0.9999999999875
+    },
+    {
+      "question": "What is adopted code, and how does it differ from native code?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "Adopted code refers to code derived from outside the scope of the current project, which cannot be modified to ensure compliance with MISRA Guidelines. It typically includes code from sources such as ...",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.7142857142857143,
+      "answer_relevancy": 0.0,
+      "context_precision": 0.9999999999875
+    },
+    {
+      "question": "Is Standard Library code required to comply with MISRA Guidelines?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "Standard Library code is not required to comply with MISRA Guidelines. However, guidelines that rely on the interface provided by standard header declarations and macros are still applicable [Source: ...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9999996024593504,
+      "context_precision": 0.9305555555400462
+    },
+    {
+      "question": "What are the four levels of compliance that can be claimed in a guideline compliance summary?",
+      "category": "classification",
+      "has_answer": true,
+      "answer_preview": "The four levels of compliance that can be claimed in a guideline compliance summary are:\n1. Compliant \u2014 There are no violations of the guideline within the project;\n2. Deviations \u2014 There are violation...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9955413204227884,
+      "context_precision": 0.9266666666481332
+    },
+    {
+      "question": "What artefacts must a supplier deliver to the acquirer to support a claim of MISRA compliance?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "The supplier must deliver the following artefacts to the acquirer to support a claim of MISRA compliance:\n\n1. The guideline enforcement plan.\n2. Documentation demonstrating how compliance has been enf...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9602158907180978,
+      "context_precision": 0.36944444443212965
+    },
+    {
+      "question": "What is a guideline re-categorization plan (GRP)?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "A guideline re-categorization plan (GRP) is a policy agreed between the acquirer and the supplier that reviews the MISRA category assigned to each guideline within The Guidelines and may supersede it ...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8258281957846542,
+      "context_precision": 0.9999999999875
+    },
+    {
+      "question": "What are the sources adopted code is typically derived from?",
+      "category": "classification",
+      "has_answer": true,
+      "answer_preview": "Adopted code is typically derived from the following sources:\n- The Standard Library \u2014 The library code and header files specified by The Language Standard and provided with the compiler.\n- Device dri...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8326765148404172,
+      "context_precision": 0.62499999996875
+    },
+    {
+      "question": "What should you do if the ink level is below the lower line on an ink tank?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "If the ink level is below the lower line on an ink tank, you need to refill it to the upper line on the ink tank. Continued use of the product when the ink level is below the lower line could damage t...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9776579408152668,
+      "context_precision": 0.9999999999875
+    },
+    {
+      "question": "How do you check the printer's nozzles using the product's buttons?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "To check the printer's nozzles using the product's buttons, follow these steps:\n\n1. Press the power button to turn the product off [Source: EpsonPrinterDocumentation.pdf, page 119].\n2. Load a few shee...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9887498198890885,
+      "context_precision": null
+    },
+    {
+      "question": "What does it mean if the printer's power light is flashing and the ink light is on?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "If the printer's power light is flashing and the ink light is on, it indicates that the ink pads need to be replaced, and you must contact Epson for support [Source: EpsonPrinterDocumentation.pdf, pag...",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.9999995694121426,
+      "context_precision": null
+    },
+    {
+      "question": "What should you do if the paper light on the printer is flashing?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "If the paper light on the printer is flashing, it indicates that paper is jammed in the product. You should remove the jammed paper and then press the B&W copy button or the color copy button to clear...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9840134240112909,
+      "context_precision": 0.4027777777643518
+    },
+    {
+      "question": "What should you do if multiple pages feed into the printer at once?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "1. Remove the paper that is currently loaded in the printer [Source: EpsonPrinterDocumentation.pdf, page 143]. \n2. Fan the edges of the paper to separate the sheets [Source: EpsonPrinterDocumentation....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.5547681005353724,
+      "context_precision": 0.9999999999
+    },
+    {
+      "question": "What is the scanning resolution of the L220's scanner?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The scanning resolution of the L220's scanner is 600 dpi for the main scan and 1200 dpi for the sub scan [Source: EpsonPrinterDocumentation.pdf, page 169]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9999996051261633,
+      "context_precision": 0.9999999999
+    },
+    {
+      "question": "What interface does the printer use to connect to a computer?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The printer uses a Hi-Speed USB interface to connect to a computer [Source: EpsonPrinterDocumentation.pdf, page 172]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8622035328116809,
+      "context_precision": 0.4428571428423809
+    },
+    {
+      "question": "What is the operating temperature range for the printer?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The operating temperature range for the printer is 50 to 95 \u00b0F (10 to 35 \u00b0C) [Source: EpsonPrinterDocumentation.pdf, page 172]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9999995718103852,
+      "context_precision": 0.49999999995
+    },
+    {
+      "question": "What is the absolute maximum supply voltage (VS) rating for the BTS7200-2EPA?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The absolute maximum supply voltage (VS) rating for the BTS7200-2EPA is 28 V [Source: infineon-bts7200-2epa-datasheet-en.pdf, page 7]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9575380905471929,
+      "context_precision": 0.8928571428348213
+    },
+    {
+      "question": "What sense resistor (RSENSE) value is required between the IS pin and ground for current diagnosis?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "A sense resistor (RSENSE) value higher than 820 \u03a9 is required for current sense diagnosis. If a central Reverse Battery protection is present on the battery feed, the RSENSE value must be higher than ...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8004356132201916,
+      "context_precision": 0.599999999985
+    },
+    {
+      "question": "What are the three operation modes of the BTS7200-2EPA?",
+      "category": "classification",
+      "has_answer": true,
+      "answer_preview": "The three operation modes of the BTS7200-2EPA are Sleep mode, Active mode, and Stand-by mode [Source: infineon-bts7200-2epa-datasheet-en.pdf, page 15]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.25,
+      "answer_relevancy": 0.9703403555597588,
+      "context_precision": 0.8773809523663294
+    },
+    {
+      "question": "What fault conditions does the BTS7200-2EPA protect against?",
+      "category": "classification",
+      "has_answer": true,
+      "answer_preview": "The BTS7200-2EPA is protected against Overtemperature, Overload, Reverse Battery, and Overvoltage conditions [Source: infineon-bts7200-2epa-datasheet-en.pdf, page 29]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8161900310083208,
+      "context_precision": 0.7329365079242922
+    },
+    {
+      "question": "What does the DEN pin do?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The DEN pin controls the diagnosis circuitry and the protection circuitry. When the DEN pin is set to \u201chigh\u201d, the diagnosis is enabled. When it is set to \u201clow\u201d, the diagnosis is disabled, and the IS p...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8986874989890884,
+      "context_precision": 0.9999999999875
+    },
+    {
+      "question": "What is the minimum supply voltage needed for the BTS7200-2EPA to switch ON, and what is the minimum voltage during cranking?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The minimum supply voltage needed for the BTS7200-2EPA to switch ON is 4.1 V [Source: infineon-bts7200-2epa-datasheet-en.pdf, page 2]. The minimum voltage during cranking is 3.1 V [Source: infineon-bt...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8931777364533153,
+      "context_precision": 0.9028571428390857
+    },
+    {
+      "question": "How much SRAM does the STM32F103xB have?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The STM32F103xB has 20 Kbytes of SRAM [Source: st-stm32f103c8-datasheet.pdf, page 10]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9999996272593481,
+      "context_precision": 0.9107142856991072
+    },
+    {
+      "question": "What is the maximum total current into the VDD/VDDA power lines of the STM32F103?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The maximum total current into the VDD/VDDA power lines of the STM32F103 is 150 mA [Source: st-stm32f103c8-datasheet.pdf, page 37]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9999995765831834,
+      "context_precision": 0.8928571428348213
+    },
+    {
+      "question": "What is the typical value of the STM32F103 embedded internal reference voltage VREFINT?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The typical value of the STM32F103 embedded internal reference voltage VREFINT is 1.20 V [Source: st-stm32f103c8-datasheet.pdf, page 40]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9999995614542065,
+      "context_precision": 0.6333333333122222
+    },
+    {
+      "question": "What is the typical value of the weak pull-up equivalent resistor on STM32F103 I/O pins?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The typical value of the weak pull-up equivalent resistor on STM32F103 I/O pins is 40 k\u03a9 [Source: st-stm32f103c8-datasheet.pdf, page 61]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.999999539696119,
+      "context_precision": null
+    },
+    {
+      "question": "What is the maximum CAN bit rate of the STM32F103 bxCAN peripheral?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The maximum CAN bit rate of the STM32F103 bxCAN peripheral is up to 1 Mbit/s [Source: st-stm32f103c8-datasheet.pdf, page 19]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.999999548776101,
+      "context_precision": 0.30952380950833336
+    },
+    {
+      "question": "What is the recommended VCC operating range of the TCAN1042-Q1 transceiver?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The recommended VCC operating range of the TCAN1042-Q1 transceiver is between 4.5 V and 5.5 V [Source: ti-tcan1042-q1-datasheet.pdf, page 29]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.999999585003228,
+      "context_precision": 0.7749999999806251
+    },
+    {
+      "question": "What are the maximum total loop delays from TXD to RXD for the TCAN1042?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The maximum total loop delays from TXD to RXD for the TCAN1042 are as follows:\n- Recessive to dominant: 160 ns [Source: ti-tcan1042-q1-datasheet.pdf, page 12].\n- Dominant to recessive: 175 ns [Source:...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9999996226779672,
+      "context_precision": null
+    },
+    {
+      "question": "What is the HBM ESD rating of the TCAN1042 CANH and CANL pins with respect to GND?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The HBM ESD rating of the TCAN1042 CANH and CANL pins with respect to GND is \u00b116000 V, classified as level 3B [Source: ti-tcan1042-q1-datasheet.pdf, page 6]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "context_precision": 0.8736394557698323
+    },
+    {
+      "question": "What supply capacitors are recommended for the TCAN1042?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "The recommended supply capacitors for the TCAN1042 include a bulk capacitance of typically 4.7 \u03bcF placed near the CAN transceiver's main VCC supply output, and a bypass capacitor of typically 0.1 \u03bcF t...",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9817031618822561,
+      "context_precision": 0.9305555555400462
+    },
+    {
+      "question": "What fixed output voltage options does the TPS7B69xx-Q1 come in?",
+      "category": "classification",
+      "has_answer": true,
+      "answer_preview": "The TPS7B69xx-Q1 comes in fixed output voltage options of 2.5 V (TPS7B6925-Q1), 3.3 V (TPS7B6933-Q1), and 5 V (TPS7B6950-Q1) [Source: ti-tps7b69-q1-datasheet.pdf, page 10]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9634026376613847,
+      "context_precision": 0.9107142856991072
+    },
+    {
+      "question": "What is the dropout voltage of the 5-V TPS7B6950 at 100 mA load?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The dropout voltage of the 5-V TPS7B6950 at a 100 mA load is 450 mV [Source: ti-tps7b69-q1-datasheet.pdf, page 5]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.99749909389095,
+      "context_precision": 0.9999999999875
+    },
+    {
+      "question": "What is the thermal shutdown temperature of the TPS7B69xx-Q1 and its hysteresis?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The thermal shutdown temperature of the TPS7B69xx-Q1 is 175 \u00b0C, and the hysteresis is 25 \u00b0C [Source: ti-tps7b69-q1-datasheet.pdf, page 5]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9821484387984051,
+      "context_precision": 0.691666666649375
+    },
+    {
+      "question": "Where should the capacitors be placed when laying out a TPS7B69 board?",
+      "category": "process",
+      "has_answer": false,
+      "answer_preview": "No sections matching 'capacitor placement' were found in the loaded documents' tables of contents....",
+      "contexts_retrieved": 1,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.4947501413697248,
+      "context_precision": 0.0
+    },
+    {
+      "question": "What is the maximum ON-state resistance of the BTS7200-2EPA at a junction temperature of 150 degrees C?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "The maximum ON-state resistance (RDS(ON)_150) of the BTS7200-2EPA at a junction temperature of 150 \u00b0C is 120 m\u03a9 [Source: infineon-bts7200-2epa-datasheet-en.pdf, page 2]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.9919788141062298,
+      "context_precision": 0.9999999999833333
+    },
+    {
+      "question": "How do you de-latch a BTS7200-2EPA channel that has latched OFF after repeated faults?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "To de-latch a BTS7200-2EPA channel that has latched OFF after repeated faults, follow these steps:\n\n1. Ensure that the input pin (IN) is set to \"low\" for a time longer than the counter reset delay (tD...",
+      "contexts_retrieved": 8,
+      "faithfulness": 0.9230769230769231,
+      "answer_relevancy": 0.9714973966571123,
+      "context_precision": 0.9150793650641136
+    },
+    {
+      "question": "What is the maximum number of copies you can make using the copy buttons?",
+      "category": "process",
+      "has_answer": true,
+      "answer_preview": "The maximum number of copies you can make using the copy buttons is 20 copies [Source: EpsonPrinterDocumentation.pdf, page 30]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0000000000000002,
+      "context_precision": 0.9999999999
+    },
+    {
+      "question": "Within what time should ink be used after removing the seal from an ink bottle?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "Ink should be used within 6 months of removing the seal from an ink bottle for best results [Source: EpsonPrinterDocumentation.pdf, page 170]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.923559691868346,
+      "context_precision": 0.7499999999625
+    },
+    {
+      "question": "What are the categories of messages produced by the compliance checking process?",
+      "category": "classification",
+      "has_answer": true,
+      "answer_preview": "The categories of messages produced by the compliance checking process are as follows:\n\n1. Correct diagnosis of a violation;\n2. Diagnosis of a possible violation;\n3. False diagnosis of a violation;\n4....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9999996091662101,
+      "context_precision": 0.8055555555287036
+    },
+    {
+      "question": "What may happen to the compiler defect risk when aggressive optimization options are used, according to MISRA Compliance?",
+      "category": "definition",
+      "has_answer": true,
+      "answer_preview": "Using more aggressive optimization options may increase the risk of exposing defects in the compiler [Source: MISRA-Compliance-2020.pdf, page 14]....",
+      "contexts_retrieved": 8,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.0,
+      "context_precision": 0.9999999999666667
+    }
+  ],
+  "metadata": {
+    "timestamp": "2026-12-10T16:49:28+00:00",
+    "git_sha": "f9b0ca92cf98f088e45840b83c6d8a5a981596fe",
+    "git_dirty": true,
+    "llm_provider": "openrouter",
+    "llm_model": "openai/gpt-4o-mini",
+    "embedding_provider": "openrouter",
+    "embedding_model": "text-embedding-3-small",
+    "reranking_enabled": true,
+    "table_extraction_enabled": true,
+    "retrieval_top_k": 8,
+    "retrieval_candidate_k": 20,
+    "split": "dev",
+    "n_questions": 55,
+    "dataset_sha256": "7fbbe0a929a51435e42954512a0dae2fbd47e8deb1cdefb79e0857d052460cb6",
+    "reproducible": true,
+    "judge_model": "openai/gpt-4o-mini"
+  }
+}

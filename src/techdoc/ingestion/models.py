@@ -8,6 +8,14 @@ through our pipeline. Every function will speak in terms of these types.
 from pydantic import BaseModel, Field
 
 
+class TableContent(BaseModel):
+    """A table found on a page. Cells are single-line strings."""
+
+    header: list[str]
+    rows: list[list[str]]
+    caption: str | None = None
+
+
 class PageContent(BaseModel):
     """
     Represents a single page extracted from a PDF.
@@ -19,7 +27,8 @@ class PageContent(BaseModel):
 
     page_number: int = Field(description="1-indexed page number")
     text: str = Field(description="Extracted text content of the page")
-    # We'll add metadata like tables, images later as we enhance the system
+    # Filled only when settings.table_extraction_enabled; text still holds the full page.
+    tables: list[TableContent] = Field(default_factory=list)
 
 
 class OutlineEntry(BaseModel):

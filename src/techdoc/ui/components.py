@@ -42,49 +42,9 @@ def render_sidebar(snapshot: dict) -> list[str] | None:
 
         st.divider()
 
-        with st.expander("📥 Add a document", expanded=False):
-            uploaded_file = st.file_uploader(
-                "Choose a PDF",
-                type=["pdf"],
-                disabled=st.session_state.processing,
-                help="Max 200MB per file",
-            )
-            if uploaded_file:
-                col1, col2 = st.columns(2)
-                with col1:
-                    st.caption(f"{uploaded_file.name} • {uploaded_file.size // 1024} KB")
-                with col2:
-                    if st.button(
-                        "⚙️ Process",
-                        key="process_button",
-                        use_container_width=True,
-                        disabled=st.session_state.processing,
-                    ):
-                        st.session_state.processing = True
-                        st.session_state.ingestion_result = None
-                        st.rerun()
-
-                if st.session_state.processing and uploaded_file:
-                    with st.spinner("Extracting, cleaning, chunking, embedding..."):
-                        from techdoc.ui.app import run_ingestion_pipeline
-
-                        try:
-                            result = run_ingestion_pipeline(
-                                uploaded_file.getvalue(), display_name=uploaded_file.name
-                            )
-                            st.session_state.ingestion_result = result
-                            msg = (
-                                f"✅ Indexed {result['filename']}: "
-                                f"{result['pages']} pages, {result['chunks']} chunks"
-                            )
-                            st.success(msg)
-                        except Exception as e:
-                            st.error(f"❌ Failed: {e}")
-                        finally:
-                            st.session_state.processing = False
-                            st.rerun()
-
-        st.divider()
+        if not settings.demo_mode:
+            _render_upload()
+            st.divider()
 
         st.markdown("**Scope**")
         if indexed_documents:
@@ -120,6 +80,51 @@ Query planning: {"✅" if settings.query_planning_enabled else "❌"}""",
             st.rerun()
 
     return source_filenames
+
+
+def _render_upload() -> None:
+    """Upload one PDF and ingest it into the shared index."""
+    with st.expander("📥 Add a document", expanded=False):
+        uploaded_file = st.file_uploader(
+            "Choose a PDF",
+            type=["pdf"],
+            disabled=st.session_state.processing,
+            help="Max 200MB per file",
+        )
+        if uploaded_file:
+            col1, col2 = st.columns(2)
+            with col1:
+                st.caption(f"{uploaded_file.name} • {uploaded_file.size // 1024} KB")
+            with col2:
+                if st.button(
+                    "⚙️ Process",
+                    key="process_button",
+                    use_container_width=True,
+                    disabled=st.session_state.processing,
+                ):
+                    st.session_state.processing = True
+                    st.session_state.ingestion_result = None
+                    st.rerun()
+
+            if st.session_state.processing and uploaded_file:
+                with st.spinner("Extracting, cleaning, chunking, embedding..."):
+                    from techdoc.ui.app import run_ingestion_pipeline
+
+                    try:
+                        result = run_ingestion_pipeline(
+                            uploaded_file.getvalue(), display_name=uploaded_file.name
+                        )
+                        st.session_state.ingestion_result = result
+                        msg = (
+                            f"✅ Indexed {result['filename']}: "
+                            f"{result['pages']} pages, {result['chunks']} chunks"
+                        )
+                        st.success(msg)
+                    except Exception as e:
+                        st.error(f"❌ Failed: {e}")
+                    finally:
+                        st.session_state.processing = False
+                        st.rerun()
 
 
 def render_turn(turn) -> None:
@@ -218,6 +223,9 @@ def render_empty_state(snapshot: dict) -> str | None:
         The clicked example question, or None.
     """
     if snapshot["chunk_count"] == 0:
+        if settings.demo_mode:
+            st.info("The demo index is not available right now.")
+            return None
         st.info("📤 Upload a PDF to get started. Use the 'Add a document' section in the sidebar.")
         return None
 

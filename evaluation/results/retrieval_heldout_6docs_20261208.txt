@@ -1,0 +1,13 @@
+
+Comparing retrieval configs over 45 answerable questions (split=heldout, top_k=8, candidate_k=20; mean [95% bootstrap CI])
+
+stage                                  recall@k                    mrr                 ndcg@k
+---------------------------------------------------------------------------------------------
+hybrid                     0.978 [0.933, 1.000]   0.805 [0.712, 0.891]   0.818 [0.747, 0.882]
+hybrid+rerank              0.978 [0.933, 1.000]   0.900 [0.815, 0.969]   0.868 [0.798, 0.923]
+hybrid+rerank+rewrite   skipped (QUERY_REWRITE_ENABLED is off)
+
+By question type (hybrid+rerank, the shipped default):
+identifier-heavy (n=34)    0.971 [0.912, 1.000]   0.867 [0.765, 0.957]   0.841 [0.760, 0.910]
+general (n=11)             1.000 [1.000, 1.000]   1.000 [1.000, 1.000]   0.952 [0.923, 0.978]
+table (n=25)               0.960 [0.880, 1.000]   0.846 [0.716, 0.960]   0.823 [0.720, 0.912]

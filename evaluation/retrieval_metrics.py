@@ -82,9 +82,7 @@ def ndcg_at_k(retrieved: list[dict], gold_doc: str, gold_pages: list[int], k: in
     anywhere in `retrieved`, so there's nothing to rank correctly).
     """
     top_k = retrieved[:k]
-    relevances = [
-        1.0 if _is_relevant(c["metadata"], gold_doc, gold_pages) else 0.0 for c in top_k
-    ]
+    relevances = [1.0 if _is_relevant(c["metadata"], gold_doc, gold_pages) else 0.0 for c in top_k]
 
     dcg = sum(rel / math.log2(rank + 1) for rank, rel in enumerate(relevances, start=1))
 
@@ -94,9 +92,18 @@ def ndcg_at_k(retrieved: list[dict], gold_doc: str, gold_pages: list[int], k: in
     return dcg / idcg if idcg > 0 else 0.0
 
 
-def score_dataset(
+def per_question_scores(
     results: list[tuple[list[dict], str, list[int]]], k: int = 5
-) -> dict[str, float]:
+) -> dict[str, list[float]]:
+    """Unaggregated scores, one per question, for confidence intervals."""
+    return {
+        "recall_at_k": [recall_at_k(r, doc, pages, k) for r, doc, pages in results],
+        "mrr": [mrr(r, doc, pages) for r, doc, pages in results],
+        "ndcg_at_k": [ndcg_at_k(r, doc, pages, k) for r, doc, pages in results],
+    }
+
+
+def score_dataset(results: list[tuple[list[dict], str, list[int]]], k: int = 5) -> dict[str, float]:
     """
     Aggregate recall@k / MRR / nDCG@k across a full evaluation run.
 
@@ -111,16 +118,7 @@ def score_dataset(
         all questions in `results`. Empty `results` returns all zeros
         rather than raising a ZeroDivisionError.
     """
-    if not results:
-        return {"recall_at_k": 0.0, "mrr": 0.0, "ndcg_at_k": 0.0}
-
-    recalls = [recall_at_k(r, doc, pages, k) for r, doc, pages in results]
-    mrrs = [mrr(r, doc, pages) for r, doc, pages in results]
-    ndcgs = [ndcg_at_k(r, doc, pages, k) for r, doc, pages in results]
-
-    n = len(results)
     return {
-        "recall_at_k": sum(recalls) / n,
-        "mrr": sum(mrrs) / n,
-        "ndcg_at_k": sum(ndcgs) / n,
+        name: sum(values) / len(values) if values else 0.0
+        for name, values in per_question_scores(results, k).items()
     }

@@ -1,0 +1,72 @@
+[
+  {
+    "source_filename": "pump-manual.txt",
+    "page_number": 1,
+    "text": "Safety first. Disconnect mains power before opening the cover of the controller. Only trained staff may service the unit."
+  },
+  {
+    "source_filename": "pump-manual.txt",
+    "page_number": 2,
+    "text": "The controller can be restarted by the watchdog. If firmware stops responding, the watchdog, once expired, forces a reset."
+  },
+  {
+    "source_filename": "pump-manual.txt",
+    "page_number": 3,
+    "text": "Priming: fill the housing with water, then open the bleed screw (valve V-2). Close it when no air remains."
+  },
+  {
+    "source_filename": "pump-manual.txt",
+    "page_number": 4,
+    "text": "Fault code E-17: dry-run. The motor stops to protect the seal, and the red lamp blinks."
+  },
+  {
+    "source_filename": "pump-manual.txt",
+    "page_number": 5,
+    "text": "Maintenance interval: replace the shaft seal every 4000 operating hours, or sooner if it drips."
+  },
+  {
+    "source_filename": "pump-manual.txt",
+    "page_number": 6,
+    "text": "The inlet strainer must be cleaned monthly. A blocked strainer, a common cause of noise, reduces flow."
+  },
+  {
+    "source_filename": "pump-manual.txt",
+    "page_number": 7,
+    "text": "What is the first thing to do when the unit does not start? Check the display and the fuse."
+  },
+  {
+    "source_filename": "pump-manual.txt",
+    "page_number": 8,
+    "text": "What does the green lamp of the controller mean? It shows that the unit is ready."
+  },
+  {
+    "source_filename": "sensor-sheet.txt",
+    "page_number": 1,
+    "text": "Ordering information. The TQ-90 is supplied in a box of ten with a printed quick guide."
+  },
+  {
+    "source_filename": "sensor-sheet.txt",
+    "page_number": 2,
+    "text": "Output signal of the TQ-90: 4-20 mA, two-wire. Load resistance must stay below 600 ohm."
+  },
+  {
+    "source_filename": "sensor-sheet.txt",
+    "page_number": 3,
+    "text": "Calibration: apply zero pressure, then hold the SET key until the display shows CAL."
+  },
+  {
+    "source_filename": "sensor-sheet.txt",
+    "page_number": 4,
+    "text": "Ingress protection is rated IP67. Mount the connector, with its gasket, facing downwards."
+  },
+  {
+    "source_filename": "sensor-sheet.txt",
+    "page_number": 5,
+    "text": "The measuring membrane is made of ceramic. Never touch the membrane, even with a soft tool."
+  },
+  {
+    "source_filename": "sensor-sheet.txt",
+    "page_number": 6,
+    "text": "How is the sensor of this type wired to the controller? Use the supplied cable."
+  }
+]

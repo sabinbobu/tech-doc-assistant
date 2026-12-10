@@ -190,3 +190,67 @@ class TestCallOpenRouter:
         _, kwargs = mock_client.chat.completions.create.call_args
         assert kwargs["model"] == "deepseek/deepseek-chat-v3.1:free"
         assert kwargs["max_tokens"] == 256
+
+
+class TestCallLlmWithUsage:
+    def test_openrouter_reports_tokens_and_serving_model(self):
+        with patch("openai.OpenAI") as mock_openai_cls:
+            response = _openai_style_response("hello")
+            response.usage = MagicMock(prompt_tokens=11, completion_tokens=3)
+            response.model = "vendor/actual-model"
+            mock_openai_cls.return_value.chat.completions.create.return_value = response
+
+            result = llm_client.call_llm_with_usage(
+                "sys", "user", 64, model="openrouter/free", provider="openrouter"
+            )
+
+        assert result == llm_client.LLMResult("hello", 11, 3, "vendor/actual-model")
+
+    def test_missing_usage_is_none_not_zero(self):
+        with patch("openai.OpenAI") as mock_openai_cls:
+            response = _openai_style_response("hello")
+            response.usage = None
+            response.model = "gpt-4o-mini"
+            mock_openai_cls.return_value.chat.completions.create.return_value = response
+
+            result = llm_client.call_llm_with_usage("sys", "user", 64, provider="openai")
+
+        assert result.input_tokens is None and result.output_tokens is None
+
+    def test_anthropic_reports_tokens(self):
+        with patch("anthropic.Anthropic") as mock_anthropic_cls:
+            response = _anthropic_style_response("hello")
+            response.usage = MagicMock(input_tokens=7, output_tokens=2)
+            response.model = "claude-haiku-4-5"
+            mock_anthropic_cls.return_value.messages.create.return_value = response
+
+            result = llm_client.call_llm_with_usage(
+                "sys", "user", 64, model="claude-haiku-4-5", provider="anthropic"
+            )
+
+        assert result == llm_client.LLMResult("hello", 7, 2, "claude-haiku-4-5")
+
+
+class TestStreamLlm:
+    def test_openai_style_yields_only_content_deltas(self):
+        def chunk(content):
+            return MagicMock(choices=[MagicMock(delta=MagicMock(content=content))])
+
+        with patch("openai.OpenAI") as mock_openai_cls:
+            create = mock_openai_cls.return_value.chat.completions.create
+            create.return_value = iter([chunk("a"), MagicMock(choices=[]), chunk(None), chunk("b")])
+
+            pieces = list(llm_client.stream_llm("sys", "user", 64, provider="openrouter"))
+
+        assert pieces == ["a", "b"]
+        assert create.call_args.kwargs["stream"] is True
+        assert mock_openai_cls.call_args.kwargs["timeout"] == 60.0
+
+    def test_anthropic_yields_text_stream(self):
+        with patch("anthropic.Anthropic") as mock_anthropic_cls:
+            stream = mock_anthropic_cls.return_value.messages.stream
+            stream.return_value.__enter__.return_value.text_stream = iter(["a", "b"])
+
+            pieces = list(llm_client.stream_llm("sys", "user", 64, provider="anthropic"))
+
+        assert pieces == ["a", "b"]

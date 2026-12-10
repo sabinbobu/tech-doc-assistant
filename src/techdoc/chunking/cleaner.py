@@ -108,6 +108,7 @@ def clean_page(page: PageContent, lines_to_remove: set[str]) -> PageContent:
     return PageContent(
         page_number=page.page_number,
         text=cleaned_text,
+        tables=page.tables,
     )
 
 

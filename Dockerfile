@@ -53,7 +53,7 @@ EXPOSE 8501
 
 # Health check — Docker will mark container unhealthy if Streamlit stops responding
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-    CMD curl -f http://localhost:8501/_stcore/health || exit 1
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')" || exit 1
 
 # Default command: run the Streamlit UI
 # Override with: docker run ... python src/techdoc/mcp_server/server.py

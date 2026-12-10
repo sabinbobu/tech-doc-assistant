@@ -44,6 +44,21 @@ CORPUS: tuple[CorpusFile, ...] = (
         url="https://www.infineon.com/assets/row/public/documents/10/49/infineon-bts7200-2epa-datasheet-en.pdf",
         sha256="e05a9913ad001a84a496dadc68afe8a5550faa3ac0ade783ddc9b68fbed46341",
     ),
+    CorpusFile(
+        filename="ti-tcan1042-q1-datasheet.pdf",
+        url="https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf",
+        sha256="594092614f8a40eeb6db6eb965c2d02549d55746a491ec6e9ba462d0ef8da463",
+    ),
+    CorpusFile(
+        filename="ti-tps7b69-q1-datasheet.pdf",
+        url="https://www.ti.com/lit/ds/symlink/tps7b69-q1.pdf",
+        sha256="91652020d6cc8bc6d293c68a11c2b9fe5521bb7f79edd3ee75ff89d6c006c2d2",
+    ),
+    CorpusFile(
+        filename="st-stm32f103c8-datasheet.pdf",
+        url="https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+        sha256="1e54ce18e6c34c5b4a78986f26e245e143748c721009fc9af5953795c30686bc",
+    ),
 )
 
 

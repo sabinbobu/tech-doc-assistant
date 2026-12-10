@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from techdoc.chunking.models import Chunk
-from techdoc.ingestion.models import DocumentContent
+from techdoc.ingestion.models import DocumentContent, TableContent
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +62,32 @@ def _split_on_parent_topic(text: str) -> list[str]:
     if buffer.strip():
         segments.append(buffer)
     return segments
+
+
+def _table_to_markdown(table: TableContent, chunk_size: int) -> list[str]:
+    """
+    Render a table as markdown, splitting on row boundaries only.
+
+    Every part repeats the caption and header: a bare row of numbers is
+    unusable once it is retrieved without knowing which column is Min or Max.
+    """
+
+    def line(cells: list[str]) -> str:
+        return "| " + " | ".join(cell.replace("|", "\\|") for cell in cells) + " |"
+
+    head = f"{line(table.header)}\n{line(['---'] * len(table.header))}"
+    if table.caption:
+        head = f"{table.caption}\n\n{head}"
+
+    parts: list[str] = []
+    current = head
+    for row in map(line, table.rows):
+        if current != head and len(current) + 1 + len(row) > chunk_size:
+            parts.append(current)
+            current = head
+        current += f"\n{row}"
+    parts.append(current)
+    return parts
 
 
 @dataclass
@@ -155,6 +181,24 @@ def chunk_document(
                 )
             )
             chunk_index += 1
+
+        # Added alongside the plain text rather than replacing it: table
+        # detection can miss rows, and the text is the only complete copy.
+        for table in page.tables:
+            for markdown in _table_to_markdown(table, config.chunk_size):
+                all_chunks.append(
+                    Chunk(
+                        text=markdown,
+                        source_filename=document.filename,
+                        source_filepath=document.filepath,
+                        page_number=page.page_number,
+                        chunk_index=chunk_index,
+                        start_char=0,
+                        end_char=0,
+                        section=document.section_for_page(page.page_number),
+                    )
+                )
+                chunk_index += 1
 
     logger.info(
         f"Chunked '{document.filename}' into {len(all_chunks)} chunks "
