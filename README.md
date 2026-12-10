@@ -122,7 +122,7 @@ datasheets) that punishes the naive ones.
 ### Retrieval quality
 
 Deterministic, no LLM judge. `n=36` gold-labeled questions across three documents, scored against
-manually verified gold pages. Reproduce with `python -m evaluation.compare`.
+manually verified gold pages. Reproduce from a fresh clone with `make bench`.
 
 | Stage | recall@8 | MRR | nDCG@8 |
 |---|---|---|---|
@@ -193,7 +193,7 @@ end-to-end latency when warm it is closer to **6%**. The fix was `warm_up()` at 
 | Reranker | `cross-encoder/ms-marco-MiniLM-L6-v2` | 22M params, local, CPU |
 | Generation | OpenAI / Anthropic / OpenRouter | `temperature=0` |
 | Answer token budget | 1024 lookup / 3000 procedural | Procedural answers truncated mid-step at 1024 |
-| Reference corpus | 565 chunks / 3 PDFs | Epson service manual 338, Infineon datasheet 120, MISRA standard 107. The PDFs themselves are gitignored — bring your own |
+| Reference corpus | 565 chunks / 3 PDFs | Epson service manual 338, Infineon datasheet 120, MISRA standard 107. Fetched and SHA-256 verified by `make corpus` |
 | Eval set | 36 gold-labeled questions | 19 identifier-heavy, 17 general |
 | Test suite | 179 tests, ~15 s | Fully mocked — no API calls, no cost |
 | Observability | Opik tracing on every stage | Route / retrieve / rerank / generate, with latency + tokens + cost |
@@ -212,13 +212,17 @@ uv venv && source .venv/bin/activate
 uv sync --extra dev
 
 cp .env.example .env          # add your OPENAI_API_KEY
-cp your-document.pdf data/raw/
 
-python scripts/reingest.py --wipe    # build the index
-streamlit run src/techdoc/ui/app.py          # http://localhost:8501
+make index                    # download the benchmark PDFs, then build the index
+make bench                    # optional: reproduce the retrieval tables above
+streamlit run src/techdoc/ui/app.py   # http://localhost:8501
 ```
 
-`data/raw/` ships empty — the PDFs used for the benchmarks are gitignored, so bring your own.
+The benchmark PDFs are not redistributed. `make corpus` (run by `make index`) downloads each one
+from its publisher (Epson, MISRA, Infineon) and checks it against a pinned SHA-256, so you
+index the exact revisions the numbers were measured on. A different revision fails the download
+instead of silently shifting results. To use your own documents, copy PDFs into `data/raw/` and
+run `python scripts/reingest.py --wipe`.
 
 `OPENAI_API_KEY` is required regardless of `LLM_PROVIDER`, because embeddings always go through
 OpenAI; `LLM_PROVIDER` only chooses who writes the answer. All three entry points check this at
