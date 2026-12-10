@@ -70,9 +70,17 @@ def get_or_create_collection(
     queries are automatically embedded with the same model as the chunks.
     This guarantees vector space consistency — same model in, same model out.
     """
+    api_key, model, api_base = settings.openai_api_key, settings.embedding_model, None
+    if settings.embedding_provider.strip().lower() == "openrouter":
+        api_key, api_base = settings.openrouter_api_key, "https://openrouter.ai/api/v1"
+        # OpenRouter slugs are vendor-prefixed; the model itself is unchanged,
+        # so an index built through OpenAI stays valid.
+        model = model if "/" in model else f"openai/{model}"
+
     openai_ef = embedding_functions.OpenAIEmbeddingFunction(
-        api_key=settings.openai_api_key,
-        model_name=settings.embedding_model,  # "text-embedding-3-small"
+        api_key=api_key,
+        model_name=model,
+        api_base=api_base,
     )
 
     collection = client.get_or_create_collection(

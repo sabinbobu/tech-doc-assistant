@@ -1,4 +1,4 @@
-.PHONY: corpus index bench test lint
+.PHONY: corpus index bench gate test lint
 
 # Download the pinned benchmark PDFs (SHA-256 verified) into data/raw/.
 corpus:
@@ -8,9 +8,14 @@ corpus:
 index: corpus
 	uv run python scripts/reingest.py --wipe
 
-# Reproduce the README retrieval tables from a fresh clone.
+# Run the retrieval comparison on the current corpus (dev split). The README's
+# n=36 table predates the larger corpus and no longer reproduces from here.
 bench: index
 	uv run python -m evaluation.compare
+
+# Offline BM25 retrieval regression gate: no API key, no vector store.
+gate:
+	OPIK_TRACK_DISABLE=true uv run python -m evaluation.gate
 
 test:
 	OPIK_TRACK_DISABLE=true uv run pytest tests/ -q

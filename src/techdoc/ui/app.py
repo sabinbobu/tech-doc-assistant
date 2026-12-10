@@ -22,7 +22,7 @@ import streamlit as st
 
 from techdoc.chunking.chunker import chunk_document
 from techdoc.chunking.cleaner import clean_document
-from techdoc.config import ConfigError, validate_runtime_config
+from techdoc.config import ConfigError, settings, validate_runtime_config
 from techdoc.embedding.vector_store import (
     embed_chunks,
     get_chroma_client,
@@ -34,6 +34,7 @@ from techdoc.generation.generator import generate_answer
 from techdoc.generation.models import Answer
 from techdoc.ingestion.pdf_reader import extract_text_from_pdf
 from techdoc.retrieval.rerank import warm_up as warm_up_reranker
+from techdoc.ui.budget import try_consume
 from techdoc.ui.components import (
     render_empty_state,
     render_sidebar,
@@ -42,6 +43,9 @@ from techdoc.ui.components import (
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
+
+# Bounds what one budgeted question can cost; same limit as the HTTP API.
+DEMO_MAX_QUESTION_CHARS = 500
 
 
 @dataclass
@@ -129,6 +133,11 @@ def run_ingestion_pipeline(pdf_bytes: bytes, display_name: str) -> dict:
     Raises:
         Any exception from the pipeline (will be caught and displayed as st.error).
     """
+    # The upload widget is not rendered in demo mode; this holds even if a
+    # session from before a config change still submits one.
+    if settings.demo_mode:
+        raise PermissionError("PDF upload is disabled in this demo.")
+
     tmp_path = None
     try:
         # Write to a temporary file — the pipeline expects a file path.
@@ -180,7 +189,10 @@ def main() -> None:
     )
 
     st.title("📚 Technical Documentation Assistant")
-    st.caption("Upload technical PDFs and ask questions in plain English.")
+    if settings.demo_mode:
+        st.caption("Ask questions about the indexed documents. Demo: PDF upload is disabled.")
+    else:
+        st.caption("Upload technical PDFs and ask questions in plain English.")
 
     init_session_state()
 
@@ -224,6 +236,7 @@ def main() -> None:
     question = st.chat_input(
         "Ask a question...",
         disabled=(snapshot["chunk_count"] == 0),
+        max_chars=DEMO_MAX_QUESTION_CHARS if settings.demo_mode else None,
     )
 
     # st.chat_input can't be pre-filled programmatically, so an example-question
@@ -231,6 +244,16 @@ def main() -> None:
     # instead and we treat it as this run's submitted question here.
     if not question and "pending_question" in st.session_state:
         question = st.session_state.pop("pending_question")
+
+    # max_chars is enforced by the browser only.
+    if question and settings.demo_mode and len(question) > DEMO_MAX_QUESTION_CHARS:
+        st.warning(f"Questions are limited to {DEMO_MAX_QUESTION_CHARS} characters.")
+        question = None
+
+    # Charged before the call: a failed attempt may still have cost money.
+    if question and not try_consume(settings.demo_budget_file, settings.demo_daily_question_limit):
+        st.warning("The daily question limit for this app has been reached. Try again tomorrow.")
+        question = None
 
     if question:
         # Echo the user's question.
@@ -254,7 +277,11 @@ def main() -> None:
             st.rerun()
 
         except Exception as e:
-            st.error(f"Failed to generate answer: {e}")
+            # Provider errors can carry account ids; visitors must not see them.
+            if settings.demo_mode:
+                st.error("Failed to generate an answer. Please try again later.")
+            else:
+                st.error(f"Failed to generate answer: {e}")
             logger.exception("Answer generation failed")
 
 

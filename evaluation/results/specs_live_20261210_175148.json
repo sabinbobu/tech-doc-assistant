@@ -1,0 +1,533 @@
+{
+  "metadata": {
+    "timestamp": "2026-12-10T15:51:48+00:00",
+    "git_sha": "f9b0ca92cf98f088e45840b83c6d8a5a981596fe",
+    "git_dirty": true,
+    "llm_provider": "openrouter",
+    "llm_model": "openai/gpt-4o-mini",
+    "embedding_provider": "openrouter",
+    "embedding_model": "text-embedding-3-small",
+    "reranking_enabled": true,
+    "table_extraction_enabled": true,
+    "retrieval_top_k": 8,
+    "retrieval_candidate_k": 20,
+    "split": "n/a",
+    "n_questions": 0,
+    "dataset_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reproducible": true
+  },
+  "runs": [
+    {
+      "part": "BTS7200-2EPA",
+      "section": "absolute maximum ratings",
+      "result": {
+        "part": "BTS7200-2EPA",
+        "section": "absolute maximum ratings",
+        "source_filename": "infineon-bts7200-2epa-datasheet-en.pdf",
+        "parameters": [
+          {
+            "parameter": "Power Supply Voltage",
+            "symbol": "VS",
+            "min": "-0.3",
+            "typ": null,
+            "max": "28",
+            "unit": "V",
+            "conditions": null,
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "Load Dump Voltage",
+            "symbol": "VBAT(LD)",
+            "min": null,
+            "typ": null,
+            "max": "35",
+            "unit": "V",
+            "conditions": "suppressed Load Dump acc. to ISO16750-2 (2010). Ri = 2 \u03a9",
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "Supply Voltage for Short Circuit Protection",
+            "symbol": "VBAT(SC)",
+            "min": "0",
+            "typ": null,
+            "max": "24",
+            "unit": "V",
+            "conditions": "Setup acc. to AEC-Q100-012",
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "Reverse Polarity Voltage",
+            "symbol": "-VBAT(REV)",
+            "min": null,
+            "typ": null,
+            "max": "16",
+            "unit": "V",
+            "conditions": "t \u2264 2 min TA = +25 \u00b0C Setup as described in Chapter 10",
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "Current through GND Pin",
+            "symbol": "IGND",
+            "min": "-50",
+            "typ": null,
+            "max": "50",
+            "unit": "mA",
+            "conditions": null,
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "Current through DI Pin",
+            "symbol": "IDI",
+            "min": "-1",
+            "typ": null,
+            "max": "2",
+            "unit": "mA",
+            "conditions": "2)",
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "Current through DI Pin Reverse Battery Condition",
+            "symbol": "IDI(REV)",
+            "min": "-1",
+            "typ": null,
+            "max": "10",
+            "unit": "mA",
+            "conditions": "2) t \u2264 2 min",
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "Voltage at IS Pin",
+            "symbol": "VIS",
+            "min": "-1.5",
+            "typ": null,
+            "max": "VS",
+            "unit": "V",
+            "conditions": "IIS = 10 \u03bcA",
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "Current through IS Pin",
+            "symbol": "IIS",
+            "min": "-25",
+            "typ": null,
+            "max": "IIS(SAT),MAX",
+            "unit": "mA",
+            "conditions": null,
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "Junction Temperature",
+            "symbol": "TJ",
+            "min": "-40",
+            "typ": null,
+            "max": "150",
+            "unit": "\u00b0C",
+            "conditions": null,
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "Storage Temperature",
+            "symbol": "TSTG",
+            "min": "-55",
+            "typ": null,
+            "max": "150",
+            "unit": "\u00b0C",
+            "conditions": null,
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "ESD Susceptibility all Pins (HBM)",
+            "symbol": "VESD(HBM)",
+            "min": "-2",
+            "typ": null,
+            "max": "2",
+            "unit": "kV",
+            "conditions": "HBM3)",
+            "page": 7,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 7",
+            "verification": "row"
+          },
+          {
+            "parameter": "ESD Susceptibility OUTn vs GND and VS connected (HBM)",
+            "symbol": "VESD(HBM)_OUT",
+            "min": "-4",
+            "typ": null,
+            "max": "4",
+            "unit": "kV",
+            "conditions": "HBM3)",
+            "page": 8,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 8",
+            "verification": "row"
+          },
+          {
+            "parameter": "ESD Susceptibility all Pins (CDM)",
+            "symbol": "VESD(CDM)",
+            "min": "-500",
+            "typ": null,
+            "max": "500",
+            "unit": "V",
+            "conditions": "CDM4)",
+            "page": 8,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 8",
+            "verification": "row"
+          },
+          {
+            "parameter": "ESD Susceptibility Corner Pins (CDM) (pins 1, 7, 8, 14)",
+            "symbol": "VESD(CDM)_CRN",
+            "min": "-750",
+            "typ": null,
+            "max": "750",
+            "unit": "V",
+            "conditions": "CDM4)",
+            "page": 8,
+            "citation": "infineon-bts7200-2epa-datasheet-en.pdf, page 8",
+            "verification": "row"
+          }
+        ]
+      }
+    },
+    {
+      "part": "TCAN1042-Q1",
+      "section": "absolute maximum ratings",
+      "result": {
+        "part": "TCAN1042-Q1",
+        "section": "absolute maximum ratings",
+        "source_filename": "ti-tcan1042-q1-datasheet.pdf",
+        "parameters": [
+          {
+            "parameter": "VCC",
+            "symbol": null,
+            "min": "\u20130.3",
+            "typ": null,
+            "max": "7",
+            "unit": "V",
+            "conditions": null,
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "row"
+          },
+          {
+            "parameter": "VIO",
+            "symbol": null,
+            "min": "\u20130.3",
+            "typ": null,
+            "max": "7",
+            "unit": "V",
+            "conditions": "Devices with the \"V\" suffix",
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "row"
+          },
+          {
+            "parameter": "VBUS",
+            "symbol": null,
+            "min": "\u201358",
+            "typ": null,
+            "max": "58",
+            "unit": "V",
+            "conditions": "Devices without the \"H\" suffix",
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "page"
+          },
+          {
+            "parameter": "V(Diff)",
+            "symbol": null,
+            "min": "\u201358",
+            "typ": null,
+            "max": "58",
+            "unit": "V",
+            "conditions": "Devices without the \u201cH\u201d suffix",
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "page"
+          },
+          {
+            "parameter": "VBUS",
+            "symbol": null,
+            "min": "\u201370",
+            "typ": null,
+            "max": "70",
+            "unit": "V",
+            "conditions": "Devices with the \"H\" suffix",
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "page"
+          },
+          {
+            "parameter": "V(Diff)",
+            "symbol": null,
+            "min": "\u201370",
+            "typ": null,
+            "max": "70",
+            "unit": "V",
+            "conditions": "Devices with the \u201cH\u201d suffix",
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "page"
+          },
+          {
+            "parameter": "V(Logic_Input)",
+            "symbol": null,
+            "min": "\u20130.3",
+            "typ": null,
+            "max": "7 and VI \u2264 VIO + 0.3",
+            "unit": "V",
+            "conditions": null,
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "row"
+          },
+          {
+            "parameter": "V(Logic_Output)",
+            "symbol": null,
+            "min": "\u20130.3",
+            "typ": null,
+            "max": "7 and VI \u2264 VIO + 0.3",
+            "unit": "V",
+            "conditions": null,
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "row"
+          },
+          {
+            "parameter": "IO(RXD)",
+            "symbol": null,
+            "min": "\u20138",
+            "typ": null,
+            "max": "8",
+            "unit": "mA",
+            "conditions": null,
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "row"
+          },
+          {
+            "parameter": "TJ",
+            "symbol": null,
+            "min": "\u201355",
+            "typ": null,
+            "max": "150",
+            "unit": "\u00b0C",
+            "conditions": null,
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "row"
+          },
+          {
+            "parameter": "TSTG",
+            "symbol": null,
+            "min": "\u201365",
+            "typ": null,
+            "max": "150",
+            "unit": "\u00b0C",
+            "conditions": null,
+            "page": 6,
+            "citation": "ti-tcan1042-q1-datasheet.pdf, page 6",
+            "verification": "row"
+          }
+        ]
+      }
+    },
+    {
+      "part": "TPS7B69-Q1",
+      "section": "absolute maximum ratings",
+      "result": {
+        "part": "TPS7B69-Q1",
+        "section": "absolute maximum ratings",
+        "source_filename": "ti-tps7b69-q1-datasheet.pdf",
+        "parameters": [
+          {
+            "parameter": "Unregulated input voltage",
+            "symbol": "IN(2)(3)(4)",
+            "min": "\u20130.3",
+            "typ": null,
+            "max": "45",
+            "unit": "V",
+            "conditions": null,
+            "page": 4,
+            "citation": "ti-tps7b69-q1-datasheet.pdf, page 4",
+            "verification": "page"
+          },
+          {
+            "parameter": "Regulated output voltage",
+            "symbol": "OUT(2)(3)",
+            "min": "\u20130.3",
+            "typ": null,
+            "max": "7",
+            "unit": "V",
+            "conditions": null,
+            "page": 4,
+            "citation": "ti-tps7b69-q1-datasheet.pdf, page 4",
+            "verification": "page"
+          },
+          {
+            "parameter": "Operating junction temperature range, TJ",
+            "symbol": null,
+            "min": "\u201340",
+            "typ": null,
+            "max": "150",
+            "unit": "\u00b0C",
+            "conditions": null,
+            "page": 4,
+            "citation": "ti-tps7b69-q1-datasheet.pdf, page 4",
+            "verification": "page"
+          },
+          {
+            "parameter": "Storage temperature, Tstg",
+            "symbol": null,
+            "min": "\u201365",
+            "typ": null,
+            "max": "150",
+            "unit": "\u00b0C",
+            "conditions": null,
+            "page": 4,
+            "citation": "ti-tps7b69-q1-datasheet.pdf, page 4",
+            "verification": "page"
+          }
+        ]
+      }
+    },
+    {
+      "part": "STM32F103C8",
+      "section": "absolute maximum ratings",
+      "result": {
+        "part": "STM32F103C8",
+        "section": "absolute maximum ratings",
+        "source_filename": "st-stm32f103c8-datasheet.pdf",
+        "parameters": [
+          {
+            "parameter": "External main supply voltage (including VDDA and VDD)",
+            "symbol": "VDD \u2212 VSS",
+            "min": "-0.3",
+            "typ": null,
+            "max": "4.0",
+            "unit": "V",
+            "conditions": null,
+            "page": 37,
+            "citation": "st-stm32f103c8-datasheet.pdf, page 37",
+            "verification": "row"
+          },
+          {
+            "parameter": "Input voltage on 5 V tolerant pin",
+            "symbol": "VIN",
+            "min": "VSS \u2212 0.3",
+            "typ": null,
+            "max": "VDD + 4.0",
+            "unit": null,
+            "conditions": null,
+            "page": 37,
+            "citation": "st-stm32f103c8-datasheet.pdf, page 37",
+            "verification": "page"
+          },
+          {
+            "parameter": "Input voltage on any other pin",
+            "symbol": "VIN",
+            "min": "VSS \u2212 0.3",
+            "typ": null,
+            "max": "4.0",
+            "unit": null,
+            "conditions": null,
+            "page": 37,
+            "citation": "st-stm32f103c8-datasheet.pdf, page 37",
+            "verification": "page"
+          },
+          {
+            "parameter": "Variations between different VDD power pins",
+            "symbol": "|\u0394VDDx|",
+            "min": null,
+            "typ": null,
+            "max": "50",
+            "unit": "mV",
+            "conditions": null,
+            "page": 37,
+            "citation": "st-stm32f103c8-datasheet.pdf, page 37",
+            "verification": "row"
+          },
+          {
+            "parameter": "Variations between all the different ground pins",
+            "symbol": "|VSSX \u2212 VSS|",
+            "min": null,
+            "typ": null,
+            "max": "50",
+            "unit": null,
+            "conditions": null,
+            "page": 37,
+            "citation": "st-stm32f103c8-datasheet.pdf, page 37",
+            "verification": "row"
+          },
+          {
+            "parameter": "Electrostatic discharge voltage (human body model)",
+            "symbol": "VESD(HBM)",
+            "min": null,
+            "typ": null,
+            "max": "2000",
+            "unit": "V",
+            "conditions": "TA = +25 \u00b0C conforming to JESD22-A114",
+            "page": 59,
+            "citation": "st-stm32f103c8-datasheet.pdf, page 59",
+            "verification": "row"
+          },
+          {
+            "parameter": "Electrostatic discharge voltage (charge device model)",
+            "symbol": "VESD(CDM)",
+            "min": null,
+            "typ": null,
+            "max": "500",
+            "unit": "V",
+            "conditions": "TA = +25 \u00b0C conforming to ANSI/ESD STM5.3.1",
+            "page": 59,
+            "citation": "st-stm32f103c8-datasheet.pdf, page 59",
+            "verification": "row"
+          },
+          {
+            "parameter": "Storage temperature range",
+            "symbol": "TSTG",
+            "min": "-65",
+            "typ": null,
+            "max": "150",
+            "unit": "\u00b0C",
+            "conditions": null,
+            "page": 37,
+            "citation": "st-stm32f103c8-datasheet.pdf, page 37",
+            "verification": "page"
+          },
+          {
+            "parameter": "Maximum junction temperature",
+            "symbol": "TJ",
+            "min": null,
+            "typ": null,
+            "max": "150",
+            "unit": null,
+            "conditions": null,
+            "page": 37,
+            "citation": "st-stm32f103c8-datasheet.pdf, page 37",
+            "verification": "row"
+          }
+        ]
+      }
+    }
+  ]
+}

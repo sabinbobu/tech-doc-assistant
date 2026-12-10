@@ -1,0 +1,76 @@
+{
+  "k": 1,
+  "min_recall": 0.9,
+  "questions": [
+    {
+      "question": "What resets the controller: the watchdog?",
+      "gold_doc": "pump-manual.txt",
+      "gold_pages": [
+        2
+      ]
+    },
+    {
+      "question": "How do I bleed air using valve V-2?",
+      "gold_doc": "pump-manual.txt",
+      "gold_pages": [
+        3
+      ]
+    },
+    {
+      "question": "What does fault code E-17 mean?",
+      "gold_doc": "pump-manual.txt",
+      "gold_pages": [
+        4
+      ]
+    },
+    {
+      "question": "When should I replace the seal?",
+      "gold_doc": "pump-manual.txt",
+      "gold_pages": [
+        5
+      ]
+    },
+    {
+      "question": "What happens with a blocked strainer?",
+      "gold_doc": "pump-manual.txt",
+      "gold_pages": [
+        6
+      ]
+    },
+    {
+      "question": "What is the output signal of the TQ-90?",
+      "gold_doc": "sensor-sheet.txt",
+      "gold_pages": [
+        2
+      ]
+    },
+    {
+      "question": "Which key starts calibration?",
+      "gold_doc": "sensor-sheet.txt",
+      "gold_pages": [
+        3
+      ]
+    },
+    {
+      "question": "What is the rating, IP67?",
+      "gold_doc": "sensor-sheet.txt",
+      "gold_pages": [
+        4
+      ]
+    },
+    {
+      "question": "What is the membrane made of: ceramic?",
+      "gold_doc": "sensor-sheet.txt",
+      "gold_pages": [
+        5
+      ]
+    },
+    {
+      "question": "Is there a quick guide in the box?",
+      "gold_doc": "sensor-sheet.txt",
+      "gold_pages": [
+        1
+      ]
+    }
+  ]
+}

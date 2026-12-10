@@ -11,7 +11,7 @@ from unittest.mock import patch
 import pytest
 
 from techdoc.config import settings
-from techdoc.generation.generator import _is_refusal, generate_answer
+from techdoc.generation.generator import _is_refusal, generate_answer, stream_answer
 from techdoc.generation.models import Answer
 from techdoc.generation.prompts import build_user_prompt
 from techdoc.retrieval.query_plan import QueryPlan
@@ -649,3 +649,26 @@ class TestIsRefusal:
             )
             is False
         )
+
+
+class TestStreamAnswer:
+    def test_pieces_then_the_same_answer_generate_answer_would_build(self, sample_raw_chunks):
+        with (
+            patch(
+                "techdoc.generation.generator.plan_query",
+                return_value=QueryPlan(mode="lookup"),
+            ),
+            patch("techdoc.generation.generator.rewrite_query", side_effect=lambda q: (q, [])),
+            patch("techdoc.generation.generator.query_collection", return_value=sample_raw_chunks),
+            patch("techdoc.generation.generator.rerank", side_effect=lambda q, c, top_k: c),
+            patch(
+                "techdoc.generation.generator.stream_llm", return_value=iter(["A ", "B"])
+            ) as stream,
+            patch("techdoc.generation.generator._call_llm", return_value="A B"),
+        ):
+            items = list(stream_answer("What is a deviation?"))
+            blocking = generate_answer("What is a deviation?")
+
+        assert items[:-1] == ["A ", "B"]
+        assert items[-1] == blocking
+        assert stream.call_args.args[2] == settings.max_answer_tokens

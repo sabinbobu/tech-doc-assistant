@@ -12,6 +12,9 @@ separately (evaluation/compare.py vs evaluation/evaluate.py).
 """
 
 import logging
+from collections.abc import Iterator
+from dataclasses import dataclass
+from typing import Literal
 
 import opik
 
@@ -21,7 +24,7 @@ from techdoc.embedding.vector_store import (
     load_document_outline,
     query_collection,
 )
-from techdoc.generation.llm_client import call_llm
+from techdoc.generation.llm_client import call_llm, stream_llm
 from techdoc.generation.models import Answer, RetrievedContext
 from techdoc.generation.prompts import SYNTHESIS_SYSTEM_PROMPT, SYSTEM_PROMPT, build_user_prompt
 from techdoc.retrieval.query_plan import QueryPlan, plan_query
@@ -66,6 +69,18 @@ def _is_refusal(answer_text: str) -> bool:
     return len(normalized) <= len(NO_ANSWER_PHRASE) + 40
 
 
+@dataclass
+class PreparedAnswer:
+    """Everything decided before the LLM call, shared by the blocking and streaming paths."""
+
+    question: str
+    mode: Literal["lookup", "procedural"]
+    chunks: list[dict]
+    system_prompt: str
+    user_prompt: str
+    max_tokens: int | None
+
+
 @opik.track(name="rag_answer", project_name="Tech-Doc-Assistant")
 def generate_answer(
     question: str,
@@ -87,6 +102,69 @@ def generate_answer(
 
     Returns:
         Answer object with generated text and source citations.
+    """
+    prepared = prepare_answer(question, n_results, source_filenames)
+    if isinstance(prepared, Answer):
+        return prepared
+
+    # ── Step 5: Call LLM ──
+    logger.info(f"Generating answer with {settings.llm_provider}/{settings.llm_model}")
+    try:
+        answer_text = _call_llm(
+            prepared.user_prompt,
+            system_prompt=prepared.system_prompt,
+            max_tokens=prepared.max_tokens,
+        )
+    except Exception as exc:
+        raise RuntimeError(
+            f"LLM call failed ({settings.llm_provider}/{settings.llm_model}): {exc}"
+        ) from exc
+
+    return _package_answer(prepared, answer_text)
+
+
+def stream_answer(
+    question: str,
+    n_results: int | None = None,
+    source_filenames: list[str] | None = None,
+) -> Iterator[str | Answer]:
+    """
+    generate_answer, but yielding text pieces as the provider produces them.
+    The last item is always the finished Answer. Answers that need no LLM call
+    (structural mode, empty index) arrive as one piece.
+    """
+    prepared = prepare_answer(question, n_results, source_filenames)
+    if isinstance(prepared, Answer):
+        yield prepared.answer
+        yield prepared
+        return
+
+    logger.info(f"Streaming answer with {settings.llm_provider}/{settings.llm_model}")
+    max_tokens = prepared.max_tokens or settings.max_answer_tokens
+    parts: list[str] = []
+    try:
+        for piece in stream_llm(prepared.system_prompt, prepared.user_prompt, max_tokens):
+            parts.append(piece)
+            yield piece
+        # An empty completion would otherwise be reported as a successful answer.
+        if not "".join(parts).strip():
+            raise RuntimeError("the model returned no text")
+    except Exception as exc:
+        raise RuntimeError(
+            f"LLM call failed ({settings.llm_provider}/{settings.llm_model}): {exc}"
+        ) from exc
+
+    yield _package_answer(prepared, "".join(parts))
+
+
+def prepare_answer(
+    question: str,
+    n_results: int | None = None,
+    source_filenames: list[str] | None = None,
+) -> PreparedAnswer | Answer:
+    """
+    Route, retrieve, rerank and build the prompt. Returns a finished Answer
+    when no LLM call is needed.
     """
     if n_results is None:
         n_results = settings.retrieval_top_k
@@ -157,15 +235,17 @@ def generate_answer(
         system_prompt = SYSTEM_PROMPT
         max_tokens = None  # _call_llm defaults to settings.max_answer_tokens
 
-    # ── Step 5: Call LLM ──
-    logger.info(f"Generating answer with {settings.llm_provider}/{settings.llm_model}")
-    try:
-        answer_text = _call_llm(user_prompt, system_prompt=system_prompt, max_tokens=max_tokens)
-    except Exception as exc:
-        raise RuntimeError(
-            f"LLM call failed ({settings.llm_provider}/{settings.llm_model}): {exc}"
-        ) from exc
+    return PreparedAnswer(
+        question=question,
+        mode=plan.mode,
+        chunks=raw_chunks,
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        max_tokens=max_tokens,
+    )
 
+
+def _package_answer(prepared: PreparedAnswer, answer_text: str) -> Answer:
     # ── Step 6: Package into Answer with sources ──
     sources = [
         RetrievedContext(
@@ -176,17 +256,17 @@ def generate_answer(
             distance=chunk["distance"],
             rerank_score=chunk.get("rerank_score"),
         )
-        for chunk in raw_chunks
+        for chunk in prepared.chunks
     ]
 
     has_answer = not _is_refusal(answer_text)
 
     return Answer(
-        question=question,
+        question=prepared.question,
         answer=answer_text,
         sources=sources,
         has_answer=has_answer,
-        mode=plan.mode,
+        mode=prepared.mode,
     )
 
 

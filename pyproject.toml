@@ -34,6 +34,9 @@ dependencies = [
     # Disabled without code changes via OPIK_TRACK_DISABLE=true.
     "opik>=1.7.0",
     "numpy<2",
+    # Thin HTTP service (src/techdoc/api).
+    "fastapi>=0.115,<0.136",
+    "uvicorn>=0.30",
 ]
 
 [project.optional-dependencies]

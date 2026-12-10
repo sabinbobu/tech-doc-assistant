@@ -8,6 +8,7 @@ without secrets. Secrets are never hardcoded.
 
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -54,6 +55,9 @@ class Settings(BaseSettings):
     # "text-embedding-3-small" is OpenAI's efficient model
     # Good balance of quality vs cost for development
     embedding_model: str = "text-embedding-3-small"
+    # "openai" or "openrouter". Separate from llm_provider so switching who
+    # writes the answer never silently changes where the index is embedded.
+    embedding_provider: str = "openai"
 
     # ── Chunking Configuration ──
     # These values will make more sense when we build the chunker.
@@ -63,6 +67,12 @@ class Settings(BaseSettings):
     #   (like a sliding window with overlap to avoid cutting mid-sentence)
     chunk_size: int = 1000
     chunk_overlap: int = 200
+
+    # Index detected PDF tables as extra markdown chunks (ingestion/tables.py).
+    # On since 2026-12-10: dev table-question MRR 0.730 -> 0.790 (n=15,
+    # intervals overlap), recall@8 unchanged. See docs/DECISIONS.md.
+    # Changing it only takes effect after re-ingesting.
+    table_extraction_enabled: bool = True
 
     # ── Retrieval Configuration ──
     # How many chunks to retrieve per query
@@ -107,7 +117,7 @@ class Settings(BaseSettings):
     #     key, and per-query cost to an operation that is currently local, free
     #     and offline-capable. Strictly worse on every axis this project cares
     #     about.
-    #   - Turning reranking off for "simple" queries reverts a measured n=36
+    #   - Turning reranking off for "simple" queries reverts a measured n=30
     #     win: recall@8 0.967 -> 1.000, MRR 0.800 -> 0.872.
     # The actual fix for the cold-start cost was warming the model at process
     # startup instead — see warm_up() in src/techdoc/retrieval/rerank.py.
@@ -128,15 +138,12 @@ class Settings(BaseSettings):
     # Rewrite the user's question into a cleaner search query before it hits
     # the index — see src/techdoc/retrieval/query_rewrite.py.
     #
-    # Defaults OFF, unlike reranking_enabled. Measured on this project's own
-    # RAGAS eval (see CLAUDE.md-equivalent history / eval_results_*.json):
-    # enabling it dropped faithfulness 0.815 -> 0.682 and flipped a
-    # previously-correct answer ("what are the two categories of MISRA
-    # guidelines" -> Mandatory/Advisory) to a wrong-but-plausible one
-    # (Rules/Directives) by stripping question-framing context the rewrite
-    # prompt didn't preserve. The code and tests are real and working; it
-    # just doesn't have evidence to justify shipping active. Re-evaluate once
-    # a larger eval set (Phase 2) can resolve small-sample swings properly.
+    # Defaults OFF, unlike reranking_enabled. On an n=8 RAGAS run, faithfulness
+    # was 0.815 without it and 0.682 with it, and retrieval metrics showed no
+    # gain. The evidence for the drop is weak (small sample, judge variance,
+    # contexts scored were not the ones the model saw): see
+    # docs/query-rewriting-made-my-rag-worse.md. It stays off because nothing
+    # has shown it helps. Re-measure on the larger eval set before enabling.
     query_rewrite_enabled: bool = False
 
     # Model used for the rewrite call. None reuses llm_model (same provider,
@@ -153,6 +160,10 @@ class Settings(BaseSettings):
     max_answer_tokens: int = 1024
     synthesis_answer_tokens: int = 3000
 
+    # Output budget for docs_extract_specs: one JSON object per table row.
+    # Truncated JSON fails validation, so this errs high.
+    spec_extraction_max_tokens: int = 6000
+
     # Classify each question as lookup / procedural / structural and, for
     # procedural questions, decompose it into sub-queries (src/techdoc/retrieval/
     # query_plan.py). Unlike query_rewrite_enabled, this defaults ON — it's
@@ -166,6 +177,18 @@ class Settings(BaseSettings):
 
     # Model for the classification/decomposition call. None reuses llm_model.
     query_plan_model: str | None = None
+
+    # ── Public demo ──
+    # Hides PDF upload (strangers must not add to a shared index or spend
+    # embedding credits) and keeps provider error text off the page.
+    demo_mode: bool = False
+
+    # Questions the Streamlit app answers per UTC day, across all visitors.
+    # 0 means no limit. The count is a SQLite file, so it survives app restarts
+    # but not a rebuilt container: it is no substitute for a spending limit on
+    # the provider account.
+    demo_daily_question_limit: int = Field(default=0, ge=0)
+    demo_budget_file: Path = data_processed_dir / "question_budget.db"
 
 
 # One settings instance for the whole process.
@@ -203,23 +226,26 @@ def validate_runtime_config() -> None:
     trace naming ChromaDB, which tells a new user nothing about what to fix.
 
     THE NON-OBVIOUS RULE:
-    OPENAI_API_KEY is required *regardless of llm_provider*, because
-    embeddings always go through OpenAI (get_or_create_collection builds an
-    OpenAIEmbeddingFunction unconditionally). Setting LLM_PROVIDER=anthropic
-    switches answer generation only — retrieval still needs OpenAI. That
-    surprises people, so the error message says it outright.
+    Embeddings have their own provider (EMBEDDING_PROVIDER, default openai).
+    LLM_PROVIDER switches answer generation only, so with the default,
+    OPENAI_API_KEY is still required even when another provider answers.
 
     Raises:
         ConfigError: with an actionable message naming the missing variable.
     """
     missing: list[str] = []
 
-    # Embeddings are unconditionally OpenAI — see the docstring above.
-    if not settings.openai_api_key.strip():
+    embedder = settings.embedding_provider.strip().lower()
+    if embedder not in ("openai", "openrouter"):
+        raise ConfigError(
+            f"EMBEDDING_PROVIDER is '{settings.embedding_provider}'. "
+            "Valid values: openai, openrouter."
+        )
+    embed_attr, embed_env_var = _PROVIDER_KEYS[embedder]
+    if not getattr(settings, embed_attr).strip():
         missing.append(
-            "OPENAI_API_KEY is required for embeddings, whatever LLM_PROVIDER is set to. "
-            "Retrieval embeds every query and every chunk through OpenAI; LLM_PROVIDER "
-            "only chooses who writes the answer."
+            f"{embed_env_var} is required for embeddings (EMBEDDING_PROVIDER is "
+            f"'{embedder}'), whatever LLM_PROVIDER is set to."
         )
 
     provider = settings.llm_provider.strip().lower()
@@ -230,7 +256,7 @@ def validate_runtime_config() -> None:
         )
 
     attr, env_var = _PROVIDER_KEYS[provider]
-    if provider != "openai" and not getattr(settings, attr).strip():
+    if provider != embedder and not getattr(settings, attr).strip():
         missing.append(f"{env_var} is required because LLM_PROVIDER is '{provider}'.")
 
     if missing:

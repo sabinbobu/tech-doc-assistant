@@ -1,0 +1,124 @@
+{
+  "metadata": {
+    "timestamp": "2026-12-10T15:40:21+00:00",
+    "git_sha": "f9b0ca92cf98f088e45840b83c6d8a5a981596fe",
+    "git_dirty": true,
+    "llm_provider": "openrouter",
+    "llm_model": "openrouter/free",
+    "embedding_provider": "openrouter",
+    "embedding_model": "text-embedding-3-small",
+    "reranking_enabled": true,
+    "table_extraction_enabled": false,
+    "retrieval_top_k": 8,
+    "retrieval_candidate_k": 20,
+    "split": "dev",
+    "n_questions": 61,
+    "dataset_sha256": "2f8ce3a77111850ecd3b8ef8cbb477b2fa619eed8159c81290c34e2b7b941261",
+    "reproducible": true
+  },
+  "retrieval": {
+    "hybrid": {
+      "recall@8": {
+        "mean": 0.9636363636363636,
+        "ci_low": 0.9090909090909091,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 0.8101731601731603,
+        "ci_low": 0.7238095238095238,
+        "ci_high": 0.8935064935064936
+      },
+      "ndcg@8": {
+        "mean": 0.8083176535132967,
+        "ci_low": 0.7445666606957707,
+        "ci_high": 0.8718072249339514
+      }
+    },
+    "hybrid+rerank": {
+      "recall@8": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 0.8170129870129871,
+        "ci_low": 0.7358441558441561,
+        "ci_high": 0.893939393939394
+      },
+      "ndcg@8": {
+        "mean": 0.8214196773580915,
+        "ci_low": 0.765729827388286,
+        "ci_high": 0.8721001031917363
+      }
+    },
+    "hybrid+rerank [identifier-heavy n=34]": {
+      "recall@8": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 0.7716386554621848,
+        "ci_low": 0.6641456582633052,
+        "ci_high": 0.872549019607843
+      },
+      "ndcg@8": {
+        "mean": 0.7934730638290833,
+        "ci_low": 0.7211920195244472,
+        "ci_high": 0.8619429688962364
+      }
+    },
+    "hybrid+rerank [general n=21]": {
+      "recall@8": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 0.8904761904761904,
+        "ci_low": 0.773015873015873,
+        "ci_high": 1.0
+      },
+      "ndcg@8": {
+        "mean": 0.8666665754526761,
+        "ci_low": 0.7832301693020659,
+        "ci_high": 0.9386479052502268
+      }
+    },
+    "hybrid+rerank [table n=15]": {
+      "recall@8": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 0.7301587301587301,
+        "ci_low": 0.5476190476190477,
+        "ci_high": 0.8984126984126984
+      },
+      "ndcg@8": {
+        "mean": 0.7538912531414913,
+        "ci_low": 0.6300614213886029,
+        "ci_high": 0.8696664279729023
+      }
+    },
+    "hybrid+rerank [non-table n=40]": {
+      "recall@8": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 0.8495833333333334,
+        "ci_low": 0.75375,
+        "ci_high": 0.9333333333333332
+      },
+      "ndcg@8": {
+        "mean": 0.8467428364393165,
+        "ci_low": 0.7848936648263533,
+        "ci_high": 0.9015408888762083
+      }
+    }
+  },
+  "answers": null
+}
