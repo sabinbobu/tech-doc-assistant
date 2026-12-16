@@ -38,6 +38,11 @@ logger = logging.getLogger(__name__)
 # to set has_answer=False on the Answer object
 NO_ANSWER_PHRASE = "does not contain information about this topic"
 
+# The refusal the prompts ask for, as a whole sentence. Some models (Claude Haiku
+# 4.5 in evaluation/results/matrix_20261210_183132.json) emit it first and then
+# explain what the passages do cover, so the reply is long but still a refusal.
+REFUSAL_SENTENCE = f"the provided documentation {NO_ANSWER_PHRASE}."
+
 
 def _is_refusal(answer_text: str) -> bool:
     """
@@ -58,9 +63,16 @@ def _is_refusal(answer_text: str) -> bool:
     The prompt instructs the model to emit the refusal as its *entire*
     response ("respond with exactly: ..."), so that's what we detect: the
     phrase carrying essentially the whole message, not appearing somewhere
-    inside it.
+    inside it. The one widening is a reply that *opens* with the full
+    refusal sentence: in the committed matrix run all 12 Claude Haiku refusals
+    do, and none of the 220 answerable replies from the four model/prompt cells.
     """
     normalized = answer_text.strip().lower()
+    # Opening with the whole sentence is a refusal however much follows. The
+    # period matters: "...about this topic in Python form, but..." opens a
+    # partial answer, which the length rule below keeps as an answer.
+    if normalized.startswith(REFUSAL_SENTENCE):
+        return True
     if NO_ANSWER_PHRASE not in normalized:
         return False
     # A refusal is the phrase and little else (allowing for the leading

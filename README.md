@@ -36,10 +36,12 @@ is lenient (cited pages against the retrieved chunks only).
 | `claude-haiku-4.5` | 0.99 (n=58) | 0.75 | $0.0036 | 1.75 s / 3.33 s |
 
 Both through OpenRouter, lookup prompt ([raw output](evaluation/results/matrix_20261210_183132.json)). The overlap
-column counts shared words; it is not a correctness score. **Abstention is not
-comparable across models:** Haiku refused all 6 unanswerable questions, but adds
-an explanation after the refusal sentence, so the app reports each one as
-answered (`has_answer=True`).
+column counts shared words; it is not a correctness score. Haiku refused all 6
+unanswerable questions but adds an explanation after the refusal sentence. The app
+treats a reply that opens with that whole sentence as a refusal (`has_answer=False`);
+the stored run's abstention fields predate this and still show Haiku at 0.0.
+Re-scoring its stored replies with the current rule gives 6 of 6 refused and none
+of 110 answerable replies refused, checked by a test.
 
 **Prompt injection: the app does not resist it.** On `openai/gpt-4o-mini` the
 model followed an instruction planted in a document in **20 of 40** attack
@@ -281,8 +283,9 @@ CI runs these on Ubuntu from the committed `uv.lock`.
 ## Limitations
 
 - All numbers come from one run each, on one set of six English documents.
-- With models that explain their refusals (seen with Claude Haiku 4.5),
-  `has_answer` stays `True` when the model declines.
+- `has_answer` is `False` for a reply that opens with the exact refusal sentence.
+  A model that opens with it and then answers anyway would be reported as a
+  refusal; none of the 220 answerable replies in the stored matrix run did.
 - The held-out questions were written from the source pages, so their wording
   leans toward the documents' own vocabulary, and some share pages with `dev`
   questions. Expect keyword search to look better than it would with real users.
