@@ -19,6 +19,10 @@ Where the table layout leaves the row or column in doubt (repeated symbol,
 merged or fused cells, a range or expression only partly quoted, no table
 found) the row stays at "page". Units and conditions are only ever checked at
 page level.
+
+Completeness is reported, not enforced: SpecExtraction.possibly_missing lists
+ruled-table rows, on the pages that yielded rows, that no extracted row names.
+It is a hint to check the page, never a reason to reject the result.
 """
 
 import json
@@ -78,6 +82,11 @@ _COLUMN_RE = re.compile(
 )
 _VALUE_KINDS = ("min", "typ", "max")
 _FOOTNOTE_RE = re.compile(r"(?:\s*\(\d+\))+(?=\s|$)")
+# Free text that can sit beside a name without naming a row.
+_CONDITIONS_HEADER_RE = re.compile(r"condition|test|note|remark|comment", re.IGNORECASE)
+_BARE_NUMBER_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
+# "See Section 5.3.11" holds a number that is a pointer, not a limit.
+_CROSS_REFERENCE_RE = re.compile(r"\b(?:see|section|table|figure|fig\.?|chapter)\b", re.IGNORECASE)
 
 
 class SpecExtractionError(Exception):
@@ -116,11 +125,22 @@ class _LLMOutput(BaseModel):
     parameters: list[SpecRow]
 
 
+class MissedRow(BaseModel):
+    """A ruled-table row with a name and a number that no extracted row accounts for."""
+
+    page: int
+    caption: str | None = None
+    cells: list[str]
+
+
 class SpecExtraction(BaseModel):
     part: str
     section: str
     source_filename: str
     parameters: list[SpecRow]
+    # Detection only: rows may belong to another section that shares the page, and
+    # a table the PDF parser does not detect is never listed. Empty is not "complete".
+    possibly_missing: list[MissedRow] = Field(default_factory=list)
 
 
 def extract_specs(part: str, section: str) -> SpecExtraction:
@@ -173,7 +193,13 @@ def extract_from_pages(
 
     for row in rows:
         row.citation = f"{filename}, page {row.page}"
-    return SpecExtraction(part=part, section=section, source_filename=filename, parameters=rows)
+    return SpecExtraction(
+        part=part,
+        section=section,
+        source_filename=filename,
+        parameters=rows,
+        possibly_missing=_unextracted_rows(rows, tables or {}),
+    )
 
 
 def _resolve_part(part: str, filenames: list[str]) -> str:
@@ -460,6 +486,81 @@ def _anchor(row: SpecRow, tables: list[TableContent]) -> tuple[Literal["row", "p
                 f"{label} on page {row.page}"
             )
     return level, failures
+
+
+def _name_key(text: str) -> str:
+    return _compact(_FOOTNOTE_RE.sub("", text)).lower()
+
+
+def _is_name(cell: str) -> bool:
+    """Text with letters that is not just a unit."""
+    text = _FOOTNOTE_RE.sub("", _fold_unit(cell)).strip()
+    return bool(re.search(r"[A-Za-z]", text)) and not re.fullmatch(_UNITS, text)
+
+
+def _is_value(cell: str, kind: str | None) -> bool:
+    text = _normalise(_FOOTNOTE_RE.sub("", cell)).strip()
+    if kind in _VALUE_KINDS:
+        return bool(_NUMBER_RE.search(text)) and not _CROSS_REFERENCE_RE.search(text)
+    return kind is None and bool(_BARE_NUMBER_RE.fullmatch(text))
+
+
+def _names(row: SpecRow, name_cells: list[str]) -> bool:
+    """Does an extracted row account for a table row with these name cells?"""
+    keys = {_name_key(cell) for cell in name_cells}
+    if row.symbol and _name_key(row.symbol) in keys:
+        return True
+    if _name_key(row.parameter) in keys:
+        return True
+    # Only the long name may match inside a longer cell: a bare symbol such as
+    # "VDD" also appears in the descriptions of other rows.
+    return any(_mentions(cell, row.parameter) for cell in name_cells)
+
+
+def _unextracted_rows(
+    rows: list[SpecRow], tables: dict[int, list[TableContent]]
+) -> list[MissedRow]:
+    """
+    Ruled-table rows on the pages that yielded rows which no extracted row names.
+
+    A row counts when it has a name (a cell with letters in a column that is not
+    a value, unit or conditions column) and at least one number in a value
+    column. A continuation row with an empty name belongs to the row above it.
+
+    The scope is the page, because a table's caption does not say which datasheet
+    section it belongs to, narrowed to tables that look like limits: one whose
+    header names a Min, Typ or Max column, or one that already yielded a row (a
+    single "Value" column names nothing). This drops the EMI and thermal tables
+    that share a page with a ratings table, and it keeps a skipped table whose
+    header names its columns. A skipped table headed only "Value" stays silent.
+    """
+    missed = []
+    for page in sorted({row.page for row in rows}):
+        extracted = [row for row in rows if row.page == page]
+        for table in tables.get(page, []):
+            width = len(table.header)
+            names_limits = any(kind in _VALUE_KINDS for kind in _column_kinds(table.header, width))
+            uncovered, touched = [], False
+            for cells in table.rows:
+                kinds = _column_kinds(table.header, len(cells))
+                header = (table.header + [""] * len(cells))[: len(cells)]
+                name_cells = [
+                    cell
+                    for cell, kind, head in zip(cells, kinds, header, strict=True)
+                    if kind is None and not _CONDITIONS_HEADER_RE.search(head) and _is_name(cell)
+                ]
+                has_value = any(
+                    _is_value(cell, kind) for cell, kind in zip(cells, kinds, strict=True)
+                )
+                if not (name_cells and has_value):
+                    continue
+                if any(_names(r, name_cells) for r in extracted):
+                    touched = True
+                else:
+                    uncovered.append(cells)
+            if names_limits or touched:
+                missed += [MissedRow(page=page, caption=table.caption, cells=c) for c in uncovered]
+    return missed
 
 
 def _verify(

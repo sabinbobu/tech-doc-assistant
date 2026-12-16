@@ -144,6 +144,27 @@ nine rows have no unit. Nothing in the tool detects either. The row and column
 check was developed against the first three datasheets, so their result is
 in-sample; STM32 is the closest thing to an unseen case. One run, one model.
 
+**Reporting the missing rows.** `SpecExtraction.possibly_missing` lists table rows
+on the cited pages that have a name and a number but match no returned parameter.
+It was checked offline against the real PDFs, using the rows stored in the run
+above instead of a new LLM call (no API key in that session):
+
+| Part | rows returned | reported as possibly missing |
+|---|---|---|
+| TCAN1042-Q1 | 11 | 0 |
+| TPS7B69-Q1 | 4 | 0 |
+| STM32F103C8 | 9 | 7: all of Table 7 (current characteristics), the 7 missing rows |
+
+The first version scoped by page alone and reported 16 rows, 9 of them from
+other sections' tables on the same page (STM32 EMI characteristics, TPS7B69
+thermal information). Restricting to tables that name a Min, Typ or Max column or
+that already yielded a row removed them. **That rule was chosen after seeing
+these three datasheets, so the 0 false positives are in-sample.** The newer
+Infineon revision (the pinned hash no longer matches) has almost no detected
+tables, so BTS7200 gave no signal either way. A table headed only "Value" with
+no returned row is never reported. `evaluation/specs_live.py` reproduces the
+live run and records the field; it has not been run with an LLM key.
+
 ## Abstention detection depends on the model
 
 `has_answer` used to be `False` only when the reply was essentially the exact

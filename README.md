@@ -180,11 +180,12 @@ limit**, so keep it on localhost.
 `docs_extract_specs(part, section)` returns values as printed, or an error code
 and no values. Its limits:
 
-- **Rows can be silently missing.** One run on `gpt-4o-mini` over four absolute
+- **Rows can be missing.** One run on `gpt-4o-mini` over four absolute
   maximum rating sections, checked by hand: no wrong values; BTS7200 15/15,
   TCAN1042 11/11, TPS7B69 4/4, but STM32F103 only 9 of 16 rows (a whole current
   table was skipped) and 4 of those 9 came back without a unit
-  ([output](evaluation/results/specs_live_20261210_175148.json)).
+  ([output](evaluation/results/specs_live_20261210_175148.json)). The result's
+  `possibly_missing` now lists such rows; see the completeness bullet below.
 - Each number, with its sign, and each unit is checked to appear somewhere on
   its cited page. That catches invented values, dropped minus signs and units the
   page never uses.
@@ -199,8 +200,13 @@ and no values. Its limits:
   detected**.
 - Units and conditions are never checked per row. Verify safety-relevant limits
   against the page.
-- Completeness is not checked: 3 rows of 15 would pass, and a table continuing
-  onto a page that retrieval missed comes back partial.
+- Completeness is only hinted at. `possibly_missing` lists ruled-table rows, on
+  the pages that yielded rows, that have a name and a number but match no
+  returned parameter, in tables that name a Min, Typ or Max column or that already
+  yielded a row. It is a prompt to check the page: it can list rows of another
+  section, and **an empty list does not mean the table is complete**. A table
+  that PyMuPDF does not detect, a table headed only "Value" with no returned row,
+  and a table continuing onto a page that retrieval missed all stay silent.
 - The part is matched against filenames only, with its suffix: `BTS7200` and
   `TCAN1042` are `unknown_part`.
 

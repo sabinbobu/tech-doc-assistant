@@ -333,8 +333,11 @@ async def docs_extract_specs(params: SpecInput) -> str:
     says how far the check went: "row" means each value is also exactly one cell
     of that symbol's table row (in the Min/Typ/Max column where the header names
     one); "page" means that could not be established, so a value from the wrong
-    row or column is not detected. Units, conditions and missing rows are never
-    checked per row, so verify safety-relevant limits against the page.
+    row or column is not detected. Units and conditions are never checked per
+    row, so verify safety-relevant limits against the page. "possibly_missing"
+    lists ruled-table rows on the same pages that no returned parameter names:
+    they may be rows the extraction skipped or rows of another section. An empty
+    list does not show the table is complete.
 
     Args:
         params (SpecInput): part (str) and section (str).
@@ -343,7 +346,8 @@ async def docs_extract_specs(params: SpecInput) -> str:
         str: on success,
             {"part", "section", "source_filename", "parameters": [
                 {"parameter", "symbol", "min", "typ", "max", "unit",
-                 "conditions", "page", "citation", "verification"}]}
+                 "conditions", "page", "citation", "verification"}],
+             "possibly_missing": [{"page", "caption", "cells"}]}
         otherwise {"error": code, "message": reason} with no values. Codes:
         unknown_part, ambiguous_part, no_content, invalid_output,
         unverified_value, retrieval_failed, llm_failed, internal_error.
