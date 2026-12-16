@@ -67,9 +67,10 @@ The PDFs are not in this repository. `make corpus` (run by `make index`)
 downloads each from its publisher (Epson, MISRA, Infineon, Texas Instruments,
 STMicroelectronics) and checks a pinned SHA-256, so a new revision fails the
 download instead of silently shifting results. For your own documents, copy PDFs
-into `data/raw/` and run `uv run python scripts/reingest.py --wipe`. Always use
-`--wipe` after replacing a file: re-ingesting only upserts, so a shorter revision
-leaves old chunks behind.
+into `data/raw/` and run `uv run python scripts/reingest.py --wipe`. Re-ingesting
+a file under the same name replaces its chunks, including trailing ones a shorter
+revision no longer has. `--wipe` is for removing documents you deleted from
+`data/raw/`.
 
 More: [engineering decisions](docs/DECISIONS.md) ·
 [query rewriting write-up](docs/query-rewriting-made-my-rag-worse.md) ·
