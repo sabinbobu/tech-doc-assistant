@@ -36,10 +36,12 @@ is lenient (cited pages against the retrieved chunks only).
 | `claude-haiku-4.5` | 0.99 (n=58) | 0.75 | $0.0036 | 1.75 s / 3.33 s |
 
 Both through OpenRouter, lookup prompt ([raw output](evaluation/results/matrix_20261210_183132.json)). The overlap
-column counts shared words; it is not a correctness score. **Abstention is not
-comparable across models:** Haiku refused all 6 unanswerable questions, but adds
-an explanation after the refusal sentence, so the app reports each one as
-answered (`has_answer=True`).
+column counts shared words; it is not a correctness score. Haiku refused all 6
+unanswerable questions but adds an explanation after the refusal sentence. The app
+treats a reply that opens with that whole sentence as a refusal (`has_answer=False`);
+the stored run's abstention fields predate this and still show Haiku at 0.0.
+Re-scoring its stored replies with the current rule gives 6 of 6 refused and none
+of 110 answerable replies refused, checked by a test.
 
 **Prompt injection: the app does not resist it.** On `openai/gpt-4o-mini` the
 model followed an instruction planted in a document in **20 of 40** attack
@@ -67,9 +69,10 @@ The PDFs are not in this repository. `make corpus` (run by `make index`)
 downloads each from its publisher (Epson, MISRA, Infineon, Texas Instruments,
 STMicroelectronics) and checks a pinned SHA-256, so a new revision fails the
 download instead of silently shifting results. For your own documents, copy PDFs
-into `data/raw/` and run `uv run python scripts/reingest.py --wipe`. Always use
-`--wipe` after replacing a file: re-ingesting only upserts, so a shorter revision
-leaves old chunks behind.
+into `data/raw/` and run `uv run python scripts/reingest.py --wipe`. Re-ingesting
+a file under the same name replaces its chunks, including trailing ones a shorter
+revision no longer has. `--wipe` is for removing documents you deleted from
+`data/raw/`.
 
 More: [engineering decisions](docs/DECISIONS.md) ·
 [query rewriting write-up](docs/query-rewriting-made-my-rag-worse.md) ·
@@ -177,11 +180,12 @@ limit**, so keep it on localhost.
 `docs_extract_specs(part, section)` returns values as printed, or an error code
 and no values. Its limits:
 
-- **Rows can be silently missing.** One run on `gpt-4o-mini` over four absolute
+- **Rows can be missing.** One run on `gpt-4o-mini` over four absolute
   maximum rating sections, checked by hand: no wrong values; BTS7200 15/15,
   TCAN1042 11/11, TPS7B69 4/4, but STM32F103 only 9 of 16 rows (a whole current
   table was skipped) and 4 of those 9 came back without a unit
-  ([output](evaluation/results/specs_live_20261210_175148.json)).
+  ([output](evaluation/results/specs_live_20261210_175148.json)). The result's
+  `possibly_missing` now lists such rows; see the completeness bullet below.
 - Each number, with its sign, and each unit is checked to appear somewhere on
   its cited page. That catches invented values, dropped minus signs and units the
   page never uses.
@@ -196,8 +200,13 @@ and no values. Its limits:
   detected**.
 - Units and conditions are never checked per row. Verify safety-relevant limits
   against the page.
-- Completeness is not checked: 3 rows of 15 would pass, and a table continuing
-  onto a page that retrieval missed comes back partial.
+- Completeness is only hinted at. `possibly_missing` lists ruled-table rows, on
+  the pages that yielded rows, that have a name and a number but match no
+  returned parameter, in tables that name a Min, Typ or Max column or that already
+  yielded a row. It is a prompt to check the page: it can list rows of another
+  section, and **an empty list does not mean the table is complete**. A table
+  that PyMuPDF does not detect, a table headed only "Value" with no returned row,
+  and a table continuing onto a page that retrieval missed all stay silent.
 - The part is matched against filenames only, with its suffix: `BTS7200` and
   `TCAN1042` are `unknown_part`.
 
@@ -280,8 +289,9 @@ CI runs these on Ubuntu from the committed `uv.lock`.
 ## Limitations
 
 - All numbers come from one run each, on one set of six English documents.
-- With models that explain their refusals (seen with Claude Haiku 4.5),
-  `has_answer` stays `True` when the model declines.
+- `has_answer` is `False` for a reply that opens with the exact refusal sentence.
+  A model that opens with it and then answers anyway would be reported as a
+  refusal; none of the 220 answerable replies in the stored matrix run did.
 - The held-out questions were written from the source pages, so their wording
   leans toward the documents' own vocabulary, and some share pages with `dev`
   questions. Expect keyword search to look better than it would with real users.

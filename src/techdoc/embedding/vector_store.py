@@ -177,7 +177,27 @@ def embed_chunks(chunks: list[Chunk]) -> None:
         )
         logger.info(f"  Embedded batch {i // batch_size + 1} ({len(batch_ids)} chunks)")
 
+    # Upsert replaces ids that still exist but never removes ids that don't: a
+    # shorter revision of a document would otherwise keep the old revision's
+    # trailing chunks, and retrieval would cite pages that are no longer there.
+    # Pruning runs after the upserts so a failed embedding call leaves the old
+    # revision intact instead of a half-empty document.
+    _prune_stale_chunks(collection, ids, {chunk.source_filename for chunk in chunks})
+
     logger.info(f"Done. Collection now has {collection.count()} total vectors.")
+
+
+def _prune_stale_chunks(
+    collection: chromadb.Collection, current_ids: list[str], filenames: set[str]
+) -> None:
+    """Delete chunks of these documents whose ids are not in the batch just stored."""
+    keep = set(current_ids)
+    for filename in filenames:
+        stored = collection.get(where={"source_filename": filename}, include=[])["ids"]
+        stale = [chunk_id for chunk_id in stored if chunk_id not in keep]
+        if stale:
+            collection.delete(ids=stale)
+            logger.info(f"Removed {len(stale)} stale chunks of {filename}")
 
 
 def _build_source_filter(source_filenames: list[str] | None) -> Where | None:

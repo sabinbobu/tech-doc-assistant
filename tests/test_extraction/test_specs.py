@@ -566,3 +566,169 @@ def test_symbol_printed_more_often_than_tabled_is_not_anchored():
     row = _anchored(rows=(recommended,), page_text=page, min="-0.3", max="28")
 
     assert row.verification == "page"
+
+
+# ── Rows the extraction did not return ──
+
+RATINGS_HEADER = ["Symbol", "Ratings", "Min", "Max", "Unit"]
+VOLTAGE = ["VDD", "Main supply voltage", "-0.3", "4.0", "V"]
+STORAGE = ["TSTG", "Storage temperature range", "-65", "150", "°C"]
+CURRENT_IN = ["IVDD", "Total current into VDD power lines (source)", "", "150", "mA"]
+CURRENT_OUT = ["IVSS", "Total current out of VSS ground lines (sink)", "", "150", "mA"]
+MISSED_PAGE = "\n".join(
+    ["Absolute ratings", *RATINGS_HEADER, *VOLTAGE, *STORAGE, *CURRENT_IN, *CURRENT_OUT]
+)
+
+
+def _missing(tables, rows=None, *, page_text=MISSED_PAGE):
+    """Names of the table rows reported as possibly missing."""
+    rows = rows or [
+        _row(parameter="Main supply voltage", symbol="VDD", min="-0.3", max="4.0", page=7),
+        _row(
+            parameter="Storage temperature range",
+            symbol="TSTG",
+            min="-65",
+            max="150",
+            unit="°C",
+            page=7,
+        ),
+    ]
+    output = json.dumps({"parameters": rows})
+    with patch("techdoc.extraction.specs.call_llm", return_value=output):
+        result = extract_from_pages("X1", "ratings", DOC, {7: page_text}, tables)
+    return [missed.cells[0] for missed in result.possibly_missing]
+
+
+def test_a_second_table_on_the_page_with_no_extracted_rows_is_reported():
+    voltages = TableContent(header=RATINGS_HEADER, rows=[VOLTAGE, STORAGE])
+    currents = TableContent(
+        header=RATINGS_HEADER, rows=[CURRENT_IN, CURRENT_OUT], caption="Table 7 Current"
+    )
+
+    assert _missing({7: [voltages, currents]}) == ["IVDD", "IVSS"]
+
+
+def test_reported_row_carries_its_page_caption_and_cells():
+    currents = TableContent(header=RATINGS_HEADER, rows=[CURRENT_IN], caption="Table 7 Current")
+    output = json.dumps({"parameters": [_row(max="28")]})
+    with patch("techdoc.extraction.specs.call_llm", return_value=output):
+        result = extract_from_pages("X1", "r", DOC, {7: MISSED_PAGE + "\n28\nV"}, {7: [currents]})
+
+    assert result.possibly_missing[0].model_dump() == {
+        "page": 7,
+        "caption": "Table 7 Current",
+        "cells": CURRENT_IN,
+    }
+
+
+def test_a_fully_extracted_table_reports_nothing():
+    voltages = TableContent(header=RATINGS_HEADER, rows=[VOLTAGE, STORAGE])
+
+    assert _missing({7: [voltages]}) == []
+
+
+def test_continuation_row_with_an_empty_name_belongs_to_the_row_above():
+    continuation = ["", "", "-0.3", "4.0", "V"]
+    voltages = TableContent(header=RATINGS_HEADER, rows=[VOLTAGE, continuation, STORAGE])
+
+    assert _missing({7: [voltages]}) == []
+
+
+def test_tables_on_pages_without_extracted_rows_are_not_reported():
+    elsewhere = TableContent(header=RATINGS_HEADER, rows=[CURRENT_IN])
+
+    assert (
+        _missing(
+            {7: [TableContent(header=RATINGS_HEADER, rows=[VOLTAGE, STORAGE])], 9: [elsewhere]}
+        )
+        == []
+    )
+
+
+def test_row_is_matched_by_parameter_when_the_symbol_is_null():
+    voltages = TableContent(header=RATINGS_HEADER, rows=[VOLTAGE, STORAGE])
+    rows = [
+        _row(parameter="Main supply voltage", symbol=None, min="-0.3", max="4.0", page=7),
+        _row(
+            parameter="Storage temperature range",
+            symbol=None,
+            min="-65",
+            max="150",
+            unit="°C",
+            page=7,
+        ),
+    ]
+
+    assert _missing({7: [voltages]}, rows) == []
+
+
+def test_footnote_markers_and_case_do_not_break_the_match():
+    voltage = ["VDD (1)", "main SUPPLY voltage(1)", "-0.3", "4.0", "V"]
+    voltages = TableContent(header=RATINGS_HEADER, rows=[voltage, STORAGE])
+
+    assert _missing({7: [voltages]}) == []
+
+
+def test_conditions_text_alone_does_not_make_a_row():
+    header = ["Symbol", "Ratings", "Conditions", "Max", "Unit"]
+    only_conditions = ["", "", "at 25 °C ambient", "4.0", "V"]
+    table = TableContent(
+        header=header, rows=[["VDD", "Main supply voltage", "", "4.0", "V"], only_conditions]
+    )
+    rows = [_row(parameter="Main supply voltage", symbol="VDD", max="4.0", min=None, page=7)]
+
+    assert _missing({7: [table]}, rows) == []
+
+
+def test_a_unit_only_cell_is_not_a_name():
+    table = TableContent(header=["Ratings", "Max", "Unit"], rows=[["mA", "150", "V"]])
+
+    assert _missing({7: [table]}) == []
+
+
+def test_symbol_printed_inside_another_rows_description_does_not_cover_it():
+    description = ["IO", "Output current sunk by VDD pin", "", "25", "mA"]
+    table = TableContent(header=RATINGS_HEADER, rows=[VOLTAGE, STORAGE, description])
+
+    assert _missing({7: [table]}) == ["IO"]
+
+
+def test_no_tables_means_nothing_is_reported():
+    assert _missing(None) == []
+
+
+def test_cross_reference_in_a_value_column_is_not_a_value():
+    pointer = ["VESD(HBM)", "Electrostatic discharge voltage", "See Section 5.3.11", "", ""]
+    table = TableContent(header=RATINGS_HEADER, rows=[VOLTAGE, STORAGE, pointer])
+
+    assert _missing({7: [table]}) == []
+
+
+VALUE_HEADER = ["Symbol", "Ratings", "Value", "Unit"]
+
+
+def test_untouched_table_that_names_no_limit_column_is_not_reported():
+    # The shape of an EMI or thermal-resistance table sharing the page.
+    emi = TableContent(header=VALUE_HEADER, rows=[["SEMI", "Peak emission", "12", "dBµV"]])
+    voltages = TableContent(header=RATINGS_HEADER, rows=[VOLTAGE, STORAGE])
+
+    assert _missing({7: [voltages, emi]}) == []
+
+
+def test_table_without_limit_columns_is_checked_once_it_yielded_a_row():
+    thermal = TableContent(
+        header=VALUE_HEADER,
+        rows=[["TSTG", "Storage temperature range", "150", "°C"], ["TJ", "Junction", "125", "°C"]],
+    )
+    rows = [
+        _row(
+            parameter="Storage temperature range",
+            symbol="TSTG",
+            min=None,
+            max="150",
+            unit="°C",
+            page=7,
+        )
+    ]
+
+    assert _missing({7: [thermal]}, rows, page_text=MISSED_PAGE + "\n125") == ["TJ"]

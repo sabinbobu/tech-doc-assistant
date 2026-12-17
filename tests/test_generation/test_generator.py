@@ -6,10 +6,13 @@ This lets us test our logic (prompt building, answer packaging,
 has_answer detection) without network calls or API costs.
 """
 
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
+from evaluation.answer_metrics import abstention_scores
 from techdoc.config import settings
 from techdoc.generation.generator import _is_refusal, generate_answer, stream_answer
 from techdoc.generation.models import Answer
@@ -642,6 +645,26 @@ class TestIsRefusal:
             is False
         )
 
+    def test_refusal_sentence_followed_by_an_explanation_is_a_refusal(self):
+        assert (
+            _is_refusal(
+                "The provided documentation does not contain information about this topic.\n\n"
+                "The context passages include ink bottle part numbers "
+                "[Source: epson.pdf, page 112], but they do not specify retail prices."
+            )
+            is True
+        )
+
+    def test_refusal_wording_without_the_full_sentence_opening_is_an_answer(self):
+        assert (
+            _is_refusal(
+                "The provided documentation does not contain information about this topic in "
+                "Python form, but the CAL pin procedure is described [Source: manual.pdf, page 15]."
+                " It sets the gain and then waits for the ready flag to clear before use."
+            )
+            is False
+        )
+
     def test_normal_answer_is_not_a_refusal(self):
         assert (
             _is_refusal(
@@ -672,3 +695,37 @@ class TestStreamAnswer:
         assert items[:-1] == ["A ", "B"]
         assert items[-1] == blocking
         assert stream.call_args.args[2] == settings.max_answer_tokens
+
+
+class TestRefusalAgainstRecordedMatrixRun:
+    """The committed run is the evidence for widening _is_refusal; keep it checked."""
+
+    RUN = Path(__file__).resolve().parents[2] / "evaluation/results/matrix_20261210_183132.json"
+
+    def _rows(self):
+        cells = json.loads(self.RUN.read_text())["cells"]
+        return [
+            (cell["model"], row)
+            for cell in cells
+            for row in cell["rows"]
+            if isinstance(row.get("answer"), str)
+        ]
+
+    def test_every_unanswerable_question_is_refused_and_no_answerable_one_is(self):
+        rows = self._rows()
+        unanswerable = [row for _, row in rows if not row["answerable"]]
+        answerable = [row for _, row in rows if row["answerable"]]
+
+        assert len(unanswerable) == 24
+        assert len(answerable) == 220
+        assert all(_is_refusal(row["answer"]) for row in unanswerable)
+        assert not any(_is_refusal(row["answer"]) for row in answerable)
+
+    def test_haiku_abstention_scores_perfectly_under_the_new_rule(self):
+        pairs = [
+            (row["answerable"], not _is_refusal(row["answer"]))
+            for model, row in self._rows()
+            if "haiku" in model
+        ]
+
+        assert abstention_scores(pairs) == {"precision": 1.0, "recall": 1.0, "f1": 1.0}

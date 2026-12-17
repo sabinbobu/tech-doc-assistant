@@ -100,6 +100,76 @@ class TestEmbedChunks:
             assert "page" in meta["citation"]
 
 
+class TestEmbedChunksPrunesStale:
+    @staticmethod
+    def _chunks(filename: str, count: int) -> list[Chunk]:
+        return [
+            Chunk(
+                text=f"text {i}",
+                source_filename=filename,
+                source_filepath=f"/tmp/{filename}",
+                page_number=i + 1,
+                chunk_index=i,
+                start_char=0,
+                end_char=6,
+            )
+            for i in range(count)
+        ]
+
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
+    def test_shorter_revision_deletes_only_the_trailing_chunks(self, mock_client, collection_fn):
+        collection = MagicMock()
+        collection.get.return_value = {"ids": [f"chunk_{i}_misra.pdf" for i in range(5)]}
+        collection_fn.return_value = collection
+
+        embed_chunks(self._chunks("misra.pdf", 3))
+
+        collection.get.assert_called_once_with(where={"source_filename": "misra.pdf"}, include=[])
+        deleted = collection.delete.call_args.kwargs["ids"]
+        assert sorted(deleted) == ["chunk_3_misra.pdf", "chunk_4_misra.pdf"]
+
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
+    def test_same_size_revision_deletes_nothing(self, mock_client, collection_fn):
+        collection = MagicMock()
+        collection.get.return_value = {"ids": [f"chunk_{i}_misra.pdf" for i in range(3)]}
+        collection_fn.return_value = collection
+
+        embed_chunks(self._chunks("misra.pdf", 3))
+
+        collection.delete.assert_not_called()
+
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
+    def test_only_the_reingested_documents_are_queried_for_stale_ids(
+        self, mock_client, collection_fn
+    ):
+        collection = MagicMock()
+        collection.get.return_value = {"ids": []}
+        collection_fn.return_value = collection
+
+        embed_chunks(self._chunks("a.pdf", 1) + self._chunks("b.pdf", 1))
+
+        queried = {
+            call.kwargs["where"]["source_filename"] for call in collection.get.call_args_list
+        }
+        assert queried == {"a.pdf", "b.pdf"}
+
+    @patch("techdoc.embedding.vector_store.get_or_create_collection")
+    @patch("techdoc.embedding.vector_store.get_chroma_client")
+    def test_failed_upsert_leaves_the_old_revision_untouched(self, mock_client, collection_fn):
+        collection = MagicMock()
+        collection.upsert.side_effect = RuntimeError("embedding provider down")
+        collection_fn.return_value = collection
+
+        with pytest.raises(RuntimeError):
+            embed_chunks(self._chunks("misra.pdf", 3))
+
+        collection.get.assert_not_called()
+        collection.delete.assert_not_called()
+
+
 # ── Tests for _vector_search (cosine similarity via ChromaDB) ──
 
 
