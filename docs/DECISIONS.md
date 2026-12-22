@@ -134,13 +134,17 @@ One run of `docs_extract_specs(part, "absolute maximum ratings")` on
 
 | Part | rows in the datasheet | correct | wrong | missing |
 |---|---|---|---|---|
-| BTS7200-2EPA | 15 | 15 | 0 | 0 |
+| BTS7200-2EPA | 19 | 15 | 0 | 4 |
 | TCAN1042-Q1 | 11 | 11 | 0 | 0 |
 | TPS7B69-Q1 | 4 | 4 | 0 | 0 |
 | STM32F103C8 | 16 | 9 | 0 | 7 |
 
-The STM32 misses are the whole current-characteristics table, and four of its
-nine rows have no unit. Nothing in the tool detects either. The row and column
+Both misses are a whole table: the BTS7200 power-stage ratings (EAS, EAR,
+EAR(RELAY), |IL|) and the STM32 current characteristics. Four of the nine STM32
+rows have no unit. Nothing in the tool detected any of this at the time. BTS7200
+was first reported as 15 of 15, because only its general ratings table had been
+counted; 19 is the count in Rev. 2.00, whose revision history lists no change to
+the second table. The row and column
 check was developed against the first three datasheets, so their result is
 in-sample; STM32 is the closest thing to an unseen case. One run, one model.
 
@@ -154,16 +158,24 @@ above instead of a new LLM call (no API key in that session):
 | TCAN1042-Q1 | 11 | 0 |
 | TPS7B69-Q1 | 4 | 0 |
 | STM32F103C8 | 9 | 7: all of Table 7 (current characteristics), the 7 missing rows |
+| BTS7200-2EPA (Rev. 2.00) | 15 | 0: the 4 missing rows are on a page that returned none |
 
 The first version scoped by page alone and reported 16 rows, 9 of them from
 other sections' tables on the same page (STM32 EMI characteristics, TPS7B69
 thermal information). Restricting to tables that name a Min, Typ or Max column or
 that already yielded a row removed them. **That rule was chosen after seeing
-these three datasheets, so the 0 false positives are in-sample.** The newer
-Infineon revision (the pinned hash no longer matches) has almost no detected
-tables, so BTS7200 gave no signal either way. A table headed only "Value" with
-no returned row is never reported. `evaluation/specs_live.py` reproduces the
-live run and records the field; it has not been run with an LLM key.
+the first three datasheets, so their 0 false positives are in-sample.**
+
+BTS7200 is the one datasheet the rule had not seen, and it shows both limits. The
+4 power-stage ratings are on page 12, which returned no row, so nothing reports
+them. Had they been returned, the check would have wrongly listed the two
+Functional Range rows that share the page. On the pages it does look at it works:
+with 3 of the 15 rows removed, it lists exactly those 3. The rule was left as it
+is, not tuned on this file.
+
+A table headed only "Value" with no returned row is never reported.
+`evaluation/specs_live.py` reproduces the live run and records the field; it has
+not been run with an LLM key.
 
 ## Abstention detection depends on the model
 

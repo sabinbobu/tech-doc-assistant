@@ -185,12 +185,14 @@ limit**, so keep it on localhost.
 `docs_extract_specs(part, section)` returns values as printed, or an error code
 and no values. Its limits:
 
-- **Rows can be missing.** One run on `gpt-4o-mini` over four absolute
-  maximum rating sections, checked by hand: no wrong values; BTS7200 15/15,
-  TCAN1042 11/11, TPS7B69 4/4, but STM32F103 only 9 of 16 rows (a whole current
-  table was skipped) and 4 of those 9 came back without a unit
+- **Rows can be missing.** One run on `gpt-4o-mini` over the absolute maximum
+  ratings of four parts, checked by hand: no wrong values; TCAN1042 11/11 and
+  TPS7B69 4/4, but a whole table was skipped on the other two. BTS7200 returned
+  15 of 19 rows (none of the power-stage ratings) and STM32F103 9 of 16 (none of
+  the current ratings), 4 of those 9 without a unit
   ([output](evaluation/results/specs_live_20261210_175148.json)). The result's
-  `possibly_missing` now lists such rows; see the completeness bullet below.
+  `possibly_missing` now lists the STM32F103 rows but not the BTS7200 ones; see
+  the completeness bullet below.
 - Each number, with its sign, and each unit is checked to appear somewhere on
   its cited page. That catches invented values, dropped minus signs and units the
   page never uses.
@@ -211,7 +213,8 @@ and no values. Its limits:
   yielded a row. It is a prompt to check the page: it can list rows of another
   section, and **an empty list does not mean the table is complete**. A table
   that PyMuPDF does not detect, a table headed only "Value" with no returned row,
-  and a table continuing onto a page that retrieval missed all stay silent.
+  and any table on a page that returned no row (the BTS7200 power-stage ratings,
+  for example) all stay silent.
 - The part is matched against filenames only, with its suffix: `BTS7200` and
   `TCAN1042` are `unknown_part`.
 

@@ -356,7 +356,7 @@ def test_group_header_columns_are_recognised():
 
 
 def test_symbol_printed_in_a_value_column_does_not_make_the_row_ambiguous():
-    # BTS7200 page 7: "VS" is the maximum of the IS pin row as well as a symbol.
+    # BTS7200 Table 3: "VS" is the maximum of the IS pin row as well as a symbol.
     is_pin = ["Voltage at IS Pin", "VIS", "-1.5", "–", "VS", "V"]
 
     with pytest.raises(SpecExtractionError):
