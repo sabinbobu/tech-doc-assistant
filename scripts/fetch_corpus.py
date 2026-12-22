@@ -42,7 +42,8 @@ CORPUS: tuple[CorpusFile, ...] = (
     CorpusFile(
         filename="infineon-bts7200-2epa-datasheet-en.pdf",
         url="https://www.infineon.com/assets/row/public/documents/10/49/infineon-bts7200-2epa-datasheet-en.pdf",
-        sha256="e05a9913ad001a84a496dadc68afe8a5550faa3ac0ade783ddc9b68fbed46341",
+        # Rev. 2.00, 2026-09-14.
+        sha256="1da94e06891dc0d606aca72d8ffd15dbca6292375f454a80746e2c5c63974e60",
     ),
     CorpusFile(
         filename="ti-tcan1042-q1-datasheet.pdf",
@@ -122,7 +123,8 @@ def fetch(item: CorpusFile, dest_dir: Path) -> str:
         tmp_path.unlink()
         raise ChecksumError(
             f"{item.url} returned SHA-256 {actual}, expected {item.sha256}. "
-            "The publisher may have released a new revision."
+            "The publisher may have released a new revision. Pages can move between "
+            "revisions, so re-check its gold_pages in evaluation/dataset.py when re-pinning."
         )
     tmp_path.replace(target)
     return "downloaded"

@@ -30,6 +30,11 @@ configuration, with `openai/gpt-4o-mini`.
 written from the source pages, which flatters retrieval, and the citation check
 is lenient (cited pages against the retrieved chunks only).
 
+**These results and the table below predate a corpus change.** Infineon has since
+replaced its datasheet with Rev. 2.00, which `make corpus` now downloads. Nothing
+has been re-measured on it, so a re-run will not match exactly.
+[Details](docs/DECISIONS.md#infineon-datasheet-moved-to-rev-200).
+
 | By model, 61 `dev` questions | citation correctness | overlap with reference answer | cost per question | p50 / p95 |
 |---|---|---|---|---|
 | `gpt-4o-mini` | 1.00 (n=55) | 0.68 | $0.0004 | 1.95 s / 4.15 s |

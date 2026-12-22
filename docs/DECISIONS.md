@@ -185,11 +185,36 @@ Limits: one run, 61 questions, two models. The stored result files and
 `evaluation/results/injection_*.json` were produced under the old rule and are
 not recomputed. Future injection runs score refusals under the new one.
 
+## Infineon datasheet moved to Rev. 2.00
+
+Infineon replaced the file behind the corpus URL with Rev. 2.00 (2026-09-14). The
+pinned SHA-256 stopped matching, and `make corpus` failed on a fresh clone. The
+new file is pinned now.
+
+**A new hash alone would have broken the evaluation silently.** Every answer page
+moved (the maximum ratings from pages 7-8 to 10-11), so all 14 answerable
+questions on this document would have been scored against the wrong pages. Each
+reference answer was found and re-read in the new file, and its `gold_pages`
+moved with it: 8 `dev` and 6 `heldout` labels. No question, reference answer or
+split changed. The three unanswerable questions were pattern-searched again and
+still have no answer.
+
+The move is one to one, so two labels that were already incomplete stay so: page
+21 also gives the minimum operating voltages and page 31 the nominal load
+current. Completing them here would have mixed a label change with a document
+change.
+
+The published retrieval, answer and extraction results predate this and have not
+been re-measured. The `dataset_sha256` in each result file tells the two label
+sets apart. Staying on the old file would need an immutable copy of it: the
+publisher's URL now serves only Rev. 2.00, and this repository does not
+redistribute the PDFs.
+
 ## Other
 
 **Tables are added, not substituted.** PyMuPDF's table detection misses data
 (group rows are lost, and a continuation page of the Infineon ratings table comes
-out without two columns), so table chunks sit next to the plain text.
+out without its Parameter column), so table chunks sit next to the plain text.
 
 **Table chunks are on, on weak evidence.** The rule was fixed before the run:
 turn them on if table-question MRR gains at least 0.03, recall@8 does not drop,
