@@ -144,38 +144,45 @@ EAR(RELAY), |IL|) and the STM32 current characteristics. Four of the nine STM32
 rows have no unit. Nothing in the tool detected any of this at the time. BTS7200
 was first reported as 15 of 15, because only its general ratings table had been
 counted; 19 is the count in Rev. 2.00, whose revision history lists no change to
-the second table. The row and column
-check was developed against the first three datasheets, so their result is
-in-sample; STM32 is the closest thing to an unseen case. One run, one model.
+the second table.
+
+The row and column check was developed against the first three datasheets, so
+their result is in-sample; STM32 is the closest thing to an unseen case. One
+model. Two more runs on 22 December 2026, with Rev. 2.00 of the BTS7200
+datasheet, returned the same rows with the same numbers, symbols and units, and
+missed the same two tables.
 
 **Reporting the missing rows.** `SpecExtraction.possibly_missing` lists table rows
-on the cited pages that have a name and a number but match no returned parameter.
-It was checked offline against the real PDFs, using the rows stored in the run
-above instead of a new LLM call (no API key in that session):
+that have a name and a number but match no returned parameter. Live, on the same
+four parts:
 
-| Part | rows returned | reported as possibly missing |
-|---|---|---|
-| TCAN1042-Q1 | 11 | 0 |
-| TPS7B69-Q1 | 4 | 0 |
-| STM32F103C8 | 9 | 7: all of Table 7 (current characteristics), the 7 missing rows |
-| BTS7200-2EPA (Rev. 2.00) | 15 | 0: the 4 missing rows are on a page that returned none |
+| Part | rows missing | reported, first rule | reported, now |
+|---|---|---|---|
+| TCAN1042-Q1 | 0 | 0 | 0 |
+| TPS7B69-Q1 | 0 | 0 | 0 |
+| STM32F103C8 | 7 | 7 | 7 |
+| BTS7200-2EPA | 4 | 0 | 3 |
 
-The first version scoped by page alone and reported 16 rows, 9 of them from
-other sections' tables on the same page (STM32 EMI characteristics, TPS7B69
-thermal information). Restricting to tables that name a Min, Typ or Max column or
-that already yielded a row removed them. **That rule was chosen after seeing
-the first three datasheets, so their 0 false positives are in-sample.**
+Result files: `evaluation/results/specs_live_20261222_091205.json` (first rule)
+and `specs_live_20261222_091654.json` (now).
 
-BTS7200 is the one datasheet the rule had not seen, and it shows both limits. The
-4 power-stage ratings are on page 12, which returned no row, so nothing reports
-them. Had they been returned, the check would have wrongly listed the two
-Functional Range rows that share the page. On the pages it does look at it works:
-with 3 of the 15 rows removed, it lists exactly those 3. The rule was left as it
-is, not tuned on this file.
+The first rule looked only at pages that returned a row. By page alone it reported
+16 rows, 9 of them from other sections' tables (STM32 EMI characteristics, TPS7B69
+thermal information), so it was narrowed to tables that name a Min, Typ or Max
+column or that already yielded a row.
 
-A table headed only "Value" with no returned row is never reported.
-`evaluation/specs_live.py` reproduces the live run and records the field; it has
-not been run with an LLM key.
+BTS7200 was the one datasheet that rule had not seen, and it failed there. The
+model was given page 12, skipped its "Absolute Maximum Ratings" table, and nothing
+was reported because no row came from that page. A table whose own caption names
+the requested section is now checked on every page the model was given. The row
+still not reported is the load current: its limit is printed as a symbol
+(`IL(OVL),MAX`), not a number.
+
+**All four datasheets have now shaped the rules, so these results are in-sample.**
+Known false positive: when the model does return the page 12 ratings, the two
+Functional Range rows on the same page are listed as missing. A table without a
+section caption that is headed only "Value", or sits on a page that returned no
+row, is never reported. `evaluation/specs_live.py` reproduces the run.
 
 ## Abstention detection depends on the model
 
@@ -209,18 +216,33 @@ questions on this document would have been scored against the wrong pages. Each
 reference answer was found and re-read in the new file, and its `gold_pages`
 moved with it: 8 `dev` and 6 `heldout` labels. No question, reference answer or
 split changed. The three unanswerable questions were pattern-searched again and
-still have no answer.
+still have no answer. Measured on `dev`, the new file with the old labels reads
+recall@8 0.855 instead of 1.000 and MRR 0.712 instead of 0.831, which looks like a
+retrieval regression.
 
 The move is one to one, so two labels that were already incomplete stay so: page
 21 also gives the minimum operating voltages and page 31 the nominal load
 current. Completing them here would have mixed a label change with a document
 change.
 
-The published retrieval, answer and extraction results predate this and have not
-been re-measured. The `dataset_sha256` in each result file tells the two label
-sets apart. Staying on the old file would need an immutable copy of it: the
-publisher's URL now serves only Rev. 2.00, and this repository does not
-redistribute the PDFs.
+**Re-measured with the configuration unchanged** (hybrid + rerank):
+
+| | recall@8 | MRR | nDCG@8 |
+|---|---|---|---|
+| held-out, old file | 1.000 | 0.917 | 0.886 |
+| held-out, Rev. 2.00 | 1.000 | 0.916 | 0.890 |
+| `dev`, old file | 1.000 | 0.821 | 0.835 |
+| `dev`, Rev. 2.00 | 1.000 | 0.831 | 0.840 |
+
+Held-out abstention and citation scores are identical. This was the second run of
+the held-out split, and nothing was changed because of either. The per-model
+table, the RAGAS scores and the table-chunk comparison below were not re-run.
+Result files: `evaluation/results/compare_heldout_20261222_091106.json` and
+`compare_dev_20261222_090213.json`; `dataset_sha256` in each file tells the two
+label sets apart.
+
+Staying on the old file would need an immutable copy of it: the publisher's URL
+now serves only Rev. 2.00, and this repository does not redistribute the PDFs.
 
 ## Other
 
