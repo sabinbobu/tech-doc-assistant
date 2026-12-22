@@ -198,7 +198,7 @@ def extract_from_pages(
         section=section,
         source_filename=filename,
         parameters=rows,
-        possibly_missing=_unextracted_rows(rows, tables or {}),
+        possibly_missing=_unextracted_rows(rows, tables or {}, section),
     )
 
 
@@ -518,26 +518,29 @@ def _names(row: SpecRow, name_cells: list[str]) -> bool:
 
 
 def _unextracted_rows(
-    rows: list[SpecRow], tables: dict[int, list[TableContent]]
+    rows: list[SpecRow], tables: dict[int, list[TableContent]], section: str
 ) -> list[MissedRow]:
     """
-    Ruled-table rows on the pages that yielded rows which no extracted row names.
+    Ruled-table rows, on the pages the model was given, which no extracted row names.
 
     A row counts when it has a name (a cell with letters in a column that is not
     a value, unit or conditions column) and at least one number in a value
     column. A continuation row with an empty name belongs to the row above it.
 
-    The scope is the page, because a table's caption does not say which datasheet
-    section it belongs to, narrowed to tables that look like limits: one whose
-    header names a Min, Typ or Max column, or one that already yielded a row (a
-    single "Value" column names nothing). This drops the EMI and thermal tables
-    that share a page with a ratings table, and it keeps a skipped table whose
-    header names its columns. A skipped table headed only "Value" stays silent.
+    A table whose caption names the requested section is in scope on every page.
+    Most captions name no section, so any other table counts only on a page that
+    yielded rows, and only if it looks like limits: its header names a Min, Typ or
+    Max column, or it already yielded a row (a single "Value" column names
+    nothing). This drops the EMI and thermal tables that share a page with a
+    ratings table, and keeps a skipped table whose header names its columns. Any
+    other skipped table headed only "Value" stays silent.
     """
+    wanted = _name_key(section)
     missed = []
-    for page in sorted({row.page for row in rows}):
+    for page in sorted(tables):
         extracted = [row for row in rows if row.page == page]
-        for table in tables.get(page, []):
+        for table in tables[page]:
+            is_section = bool(wanted) and wanted in _name_key(table.caption or "")
             width = len(table.header)
             names_limits = any(kind in _VALUE_KINDS for kind in _column_kinds(table.header, width))
             uncovered, touched = [], False
@@ -558,7 +561,7 @@ def _unextracted_rows(
                     touched = True
                 else:
                     uncovered.append(cells)
-            if names_limits or touched:
+            if is_section or touched or (extracted and names_limits):
                 missed += [MissedRow(page=page, caption=table.caption, cells=c) for c in uncovered]
     return missed
 

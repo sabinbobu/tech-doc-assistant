@@ -7,11 +7,14 @@ called: the tests are free, fast and deterministic.
 
 from unittest.mock import MagicMock, patch
 
+import chromadb
 import pytest
+from chromadb.api.types import EmbeddingFunction
 
 from techdoc.chunking.models import Chunk
 from techdoc.embedding.vector_store import (
     embed_chunks,
+    get_or_create_collection,
     list_indexed_documents,
     load_document_outline,
     query_collection,
@@ -100,6 +103,25 @@ class TestEmbedChunks:
             assert "page" in meta["citation"]
 
 
+class _OfflineEmbedder(EmbeddingFunction):
+    def __init__(self, **_):
+        pass
+
+    def __call__(self, input):
+        return [[float(len(text)), 1.0] for text in input]
+
+    @staticmethod
+    def name() -> str:
+        return "offline"
+
+    def get_config(self) -> dict:
+        return {}
+
+    @staticmethod
+    def build_from_config(config: dict) -> "_OfflineEmbedder":
+        return _OfflineEmbedder()
+
+
 class TestEmbedChunksPrunesStale:
     @staticmethod
     def _chunks(filename: str, count: int) -> list[Chunk]:
@@ -168,6 +190,27 @@ class TestEmbedChunksPrunesStale:
 
         collection.get.assert_not_called()
         collection.delete.assert_not_called()
+
+    def test_shorter_revision_against_a_real_collection(self, tmp_path):
+        # The mocks above accept any get/delete arguments; ChromaDB does not.
+        client = chromadb.PersistentClient(path=str(tmp_path))
+        module = "techdoc.embedding.vector_store"
+        with (
+            patch(f"{module}.get_chroma_client", return_value=client),
+            patch(f"{module}.embedding_functions.OpenAIEmbeddingFunction", _OfflineEmbedder),
+        ):
+            embed_chunks(self._chunks("misra.pdf", 5))
+            embed_chunks(self._chunks("epson.pdf", 2))
+            embed_chunks(self._chunks("misra.pdf", 3))
+            stored = get_or_create_collection(client).get()["ids"]
+
+        assert sorted(stored) == [
+            "chunk_0_epson.pdf",
+            "chunk_0_misra.pdf",
+            "chunk_1_epson.pdf",
+            "chunk_1_misra.pdf",
+            "chunk_2_misra.pdf",
+        ]
 
 
 # ── Tests for _vector_search (cosine similarity via ChromaDB) ──

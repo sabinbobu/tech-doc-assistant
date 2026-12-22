@@ -356,7 +356,7 @@ def test_group_header_columns_are_recognised():
 
 
 def test_symbol_printed_in_a_value_column_does_not_make_the_row_ambiguous():
-    # BTS7200 page 7: "VS" is the maximum of the IS pin row as well as a symbol.
+    # BTS7200 Table 3: "VS" is the maximum of the IS pin row as well as a symbol.
     is_pin = ["Voltage at IS Pin", "VIS", "-1.5", "–", "VS", "V"]
 
     with pytest.raises(SpecExtractionError):
@@ -643,6 +643,24 @@ def test_tables_on_pages_without_extracted_rows_are_not_reported():
         )
         == []
     )
+
+
+def test_table_captioned_with_the_section_is_checked_on_a_page_without_rows():
+    # BTS7200 page 12: the model skipped its second ratings table, and the page
+    # also holds a table of another section.
+    skipped = TableContent(
+        header=RATINGS_HEADER,
+        rows=[CURRENT_IN, CURRENT_OUT],
+        caption="Table 4 Absolute Maximum Ratings 1)",
+    )
+    neighbour = TableContent(
+        header=RATINGS_HEADER,
+        rows=[["VS(NOR)", "Supply voltage range", "6", "18", "V"]],
+        caption="Table 5 Functional Range",
+    )
+    extracted = TableContent(header=RATINGS_HEADER, rows=[VOLTAGE, STORAGE])
+
+    assert _missing({7: [extracted], 9: [skipped, neighbour]}) == ["IVDD", "IVSS"]
 
 
 def test_row_is_matched_by_parameter_when_the_symbol_is_null():

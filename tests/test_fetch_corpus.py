@@ -32,7 +32,8 @@ def test_existing_matching_file_is_not_redownloaded(tmp_path: Path) -> None:
 
 
 def test_wrong_download_writes_nothing(tmp_path: Path) -> None:
-    with _serve(b"a different revision"), pytest.raises(ChecksumError):
+    # A new hash alone would leave the gold pages pointing at the old layout.
+    with _serve(b"a different revision"), pytest.raises(ChecksumError, match="gold_pages"):
         fetch(GOOD, tmp_path)
     assert list(tmp_path.iterdir()) == []
 

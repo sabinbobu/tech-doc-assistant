@@ -335,7 +335,8 @@ async def docs_extract_specs(params: SpecInput) -> str:
     one); "page" means that could not be established, so a value from the wrong
     row or column is not detected. Units and conditions are never checked per
     row, so verify safety-relevant limits against the page. "possibly_missing"
-    lists ruled-table rows on the same pages that no returned parameter names:
+    lists ruled-table rows that no returned parameter names, on the pages that
+    returned parameters and in any table captioned with the requested section:
     they may be rows the extraction skipped or rows of another section. An empty
     list does not show the table is complete.
 

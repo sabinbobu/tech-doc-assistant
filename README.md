@@ -13,20 +13,22 @@ from a Streamlit UI, an HTTP API, an MCP server or Python.
 
 120 questions over 6 documents. The **held-out split** (59 questions retrieval
 was never tuned on: 45 answerable, 14 unanswerable) was run once on the final
-configuration, with `openai/gpt-4o-mini`.
+configuration, with `openai/gpt-4o-mini`, and once more, unchanged, after Infineon
+replaced its datasheet. These are the second run's numbers.
+[No metric moved by more than 0.01](docs/DECISIONS.md#infineon-datasheet-moved-to-rev-200).
 
 | Retrieval, 45 answerable, mean [95% CI] | recall@8 | MRR | nDCG@8 |
 |---|---|---|---|
-| Hybrid search alone | 0.978 [0.933, 1.000] | 0.811 [0.718, 0.893] | 0.834 [0.764, 0.894] |
-| **Hybrid + rerank (default)** | **1.000 [1.000, 1.000]** | **0.917 [0.841, 0.981]** | **0.886 [0.832, 0.929]** |
-| Table questions only, n=25 | 1.000 [1.000, 1.000] | 0.877 [0.755, 0.970] | 0.859 [0.775, 0.930] |
+| Hybrid search alone | 0.978 [0.933, 1.000] | 0.821 [0.729, 0.900] | 0.842 [0.772, 0.902] |
+| **Hybrid + rerank (default)** | **1.000 [1.000, 1.000]** | **0.916 [0.840, 0.981]** | **0.890 [0.836, 0.934]** |
+| Table questions only, n=25 | 1.000 [1.000, 1.000] | 0.876 [0.753, 0.970] | 0.863 [0.778, 0.933] |
 
 | Answers, held-out | |
 |---|---|
 | Abstention precision / recall / F1 (14 unanswerable) | 1.000 / 1.000 / 1.000 |
 | Citation correctness (45 cited answers) | 0.972 [0.922, 1.000] |
 
-[Raw output](evaluation/results/compare_heldout_20261210_181957.json). Read the perfect scores with caution: the questions were
+[Raw output](evaluation/results/compare_heldout_20261222_091106.json). Read the perfect scores with caution: the questions were
 written from the source pages, which flatters retrieval, and the citation check
 is lenient (cited pages against the retrieved chunks only).
 
@@ -35,7 +37,8 @@ is lenient (cited pages against the retrieved chunks only).
 | `gpt-4o-mini` | 1.00 (n=55) | 0.68 | $0.0004 | 1.95 s / 4.15 s |
 | `claude-haiku-4.5` | 0.99 (n=58) | 0.75 | $0.0036 | 1.75 s / 3.33 s |
 
-Both through OpenRouter, lookup prompt ([raw output](evaluation/results/matrix_20261210_183132.json)). The overlap
+Both through OpenRouter, lookup prompt ([raw output](evaluation/results/matrix_20261210_183132.json)). This table and
+the RAGAS scores below predate the new datasheet and were not re-run. The overlap
 column counts shared words; it is not a correctness score. Haiku refused all 6
 unanswerable questions but adds an explanation after the refusal sentence. The app
 treats a reply that opens with that whole sentence as a refusal (`has_answer=False`);
@@ -180,12 +183,14 @@ limit**, so keep it on localhost.
 `docs_extract_specs(part, section)` returns values as printed, or an error code
 and no values. Its limits:
 
-- **Rows can be missing.** One run on `gpt-4o-mini` over four absolute
-  maximum rating sections, checked by hand: no wrong values; BTS7200 15/15,
-  TCAN1042 11/11, TPS7B69 4/4, but STM32F103 only 9 of 16 rows (a whole current
-  table was skipped) and 4 of those 9 came back without a unit
-  ([output](evaluation/results/specs_live_20261210_175148.json)). The result's
-  `possibly_missing` now lists such rows; see the completeness bullet below.
+- **Rows can be missing.** Three runs on `gpt-4o-mini` over the absolute maximum
+  ratings of four parts returned the same rows. Checked by hand: no wrong values;
+  TCAN1042 11/11 and TPS7B69 4/4, but a whole table was skipped on the other two.
+  BTS7200 returned 15 of 19 rows (none of the power-stage ratings) and STM32F103
+  9 of 16 (none of the current ratings), 4 of those 9 without a unit
+  ([output](evaluation/results/specs_live_20261222_091654.json)). The result's
+  `possibly_missing` lists 10 of those 11 missing rows; see the completeness
+  bullet below.
 - Each number, with its sign, and each unit is checked to appear somewhere on
   its cited page. That catches invented values, dropped minus signs and units the
   page never uses.
@@ -200,13 +205,15 @@ and no values. Its limits:
   detected**.
 - Units and conditions are never checked per row. Verify safety-relevant limits
   against the page.
-- Completeness is only hinted at. `possibly_missing` lists ruled-table rows, on
-  the pages that yielded rows, that have a name and a number but match no
-  returned parameter, in tables that name a Min, Typ or Max column or that already
-  yielded a row. It is a prompt to check the page: it can list rows of another
-  section, and **an empty list does not mean the table is complete**. A table
-  that PyMuPDF does not detect, a table headed only "Value" with no returned row,
-  and a table continuing onto a page that retrieval missed all stay silent.
+- Completeness is only hinted at. `possibly_missing` lists ruled-table rows that
+  have a name and a number but match no returned parameter. It checks every table
+  captioned with the requested section and, on pages that returned a row, also
+  tables that name a Min, Typ or Max column or already yielded a row. It is a
+  prompt to check the page: it can list rows of another section, and **an empty
+  list does not mean the table is complete**. Still silent: a page that retrieval
+  missed, a table that PyMuPDF does not detect, a limit printed as a symbol, and a
+  table without that caption that is headed only "Value" or sits on a page that
+  returned no row.
 - The part is matched against filenames only, with its suffix: `BTS7200` and
   `TCAN1042` are `unknown_part`.
 
@@ -288,7 +295,7 @@ CI runs these on Ubuntu from the committed `uv.lock`.
 
 ## Limitations
 
-- All numbers come from one run each, on one set of six English documents.
+- Most numbers come from a single run, all on one set of six English documents.
 - `has_answer` is `False` for a reply that opens with the exact refusal sentence.
   A model that opens with it and then answers anyway would be reported as a
   refusal; none of the 220 answerable replies in the stored matrix run did.
